@@ -1,0 +1,180 @@
+---
+/**
+ * Office map (left) and contact form (right), shared by the home contact block and Contáctanos.
+ * There is no form backend: submitting opens WhatsApp with the answers as a prefilled message,
+ * the same channel the rest of the site uses for bookings. The direct link works even if JS fails.
+ *
+ * TODO(resend): the form must send an email through Resend. Until that endpoint exists,
+ * WhatsApp is the temporary channel; replace the submit handler below when it is ready.
+ */
+import { site } from '../../config/site';
+import type { Destination } from '../../lib/api';
+import { generalContactLink } from '../../lib/whatsapp';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  destinations: Destination[];
+  class?: string;
+}
+const { destinations, class: className } = Astro.props;
+
+const fieldCls =
+  'mt-1.5 block h-12 w-full rounded-xl border border-line bg-white px-4 text-base text-ink placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none';
+const labelCls = 'text-sm font-bold text-ink';
+---
+
+<div class:list={['grid gap-6 lg:grid-cols-2 lg:gap-8', className]}>
+  <!-- Map -->
+  <div class="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+    <iframe
+      src={site.googleMaps.embed}
+      title={`Mapa: ${site.name}, ${site.address.full}`}
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      class="block h-72 w-full flex-1 border-0 md:h-96 lg:h-auto lg:min-h-[28rem]"
+    ></iframe>
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-4 text-sm">
+      <span class="flex items-start gap-2 text-body">
+        <Icon name="pin" size={18} class="mt-0.5 shrink-0 text-primary" />
+        <span>
+          <span class="block font-bold text-ink">{site.address.full}</span>
+          {site.hours.label}
+        </span>
+      </span>
+      <a
+        href={site.googleMaps.url}
+        target="_blank"
+        rel="noopener"
+        class="font-bold text-ink underline decoration-1 underline-offset-4 hover:text-primary"
+      >
+        Cómo llegar
+      </a>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <contact-form class="block rounded-2xl border border-line bg-white p-5 md:p-7">
+    <form
+      hidden
+      method="post"
+      novalidate
+      data-contact-form
+      data-whatsapp={site.whatsapp.number}
+      data-site-name={site.name}
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="sm:col-span-2">
+          <span class={labelCls}>Nombre completo *</span>
+          <input name="name" type="text" required autocomplete="name" class={fieldCls} />
+        </label>
+        <label>
+          <span class={labelCls}>Correo electrónico *</span>
+          <input name="email" type="email" required autocomplete="email" class={fieldCls} />
+        </label>
+        <label>
+          <span class={labelCls}>WhatsApp / teléfono</span>
+          <input name="phone" type="tel" autocomplete="tel" placeholder="+51 …" class={fieldCls} />
+        </label>
+        <label>
+          <span class={labelCls}>Destino</span>
+          <select name="destination" class={fieldCls}>
+            <option value="">Aún no lo sé</option>
+            {destinations.map((d) => (
+              <option value={d.name}>{d.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span class={labelCls}>Fecha aproximada</span>
+          <input name="date" type="month" class={fieldCls} />
+        </label>
+        <label class="sm:col-span-2">
+          <span class={labelCls}>Número de viajeros (1 a 50)</span>
+          <input name="travelers" type="number" min="1" max="50" inputmode="numeric" class={fieldCls} />
+        </label>
+        <label class="sm:col-span-2">
+          <span class={labelCls}>Cuéntanos tu viaje</span>
+          <textarea
+            name="message"
+            rows="4"
+            placeholder="Qué te gustaría ver, cuántos días tienes, dudas…"
+            class={`${fieldCls} h-auto py-3`}
+          ></textarea>
+        </label>
+      </div>
+
+      <p id="contact-error" class="mt-4 text-sm font-bold text-danger empty:mt-0" role="alert" data-form-error></p>
+
+      <button type="submit" class="btn btn-primary mt-5 h-12 w-full gap-2 px-6 text-base">
+        <Icon name="whatsapp" size={20} />
+        Enviar por WhatsApp
+      </button>
+      <p class="mt-3 text-center text-xs text-muted">
+        Se abrirá WhatsApp con tus datos para que nos envíes el mensaje.
+      </p>
+    </form>
+    <a href={generalContactLink()} class="mt-3 block text-center text-sm font-bold text-primary underline">
+      Escríbenos directamente por WhatsApp
+    </a>
+  </contact-form>
+</div>
+
+<script>
+  /** Builds the WhatsApp message from the form answers and opens it in a new tab. */
+  class ContactForm extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector<HTMLFormElement>('[data-contact-form]');
+      const error = this.querySelector<HTMLElement>('[data-form-error]');
+      if (!form || !error || !form.hidden) return;
+
+      const name = form.elements.namedItem('name') as HTMLInputElement;
+      const email = form.elements.namedItem('email') as HTMLInputElement;
+      const travelers = form.elements.namedItem('travelers') as HTMLInputElement;
+      const clearError = () => {
+        const field = form.querySelector('[aria-invalid="true"]');
+        field?.removeAttribute('aria-invalid');
+        field?.removeAttribute('aria-describedby');
+        error.textContent = '';
+      };
+      const showError = (field: HTMLInputElement, message: string) => {
+        error.textContent = message;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', error.id);
+        field.focus();
+      };
+      form.addEventListener('input', (event) => {
+        if (event.target instanceof HTMLInputElement && event.target.hasAttribute('aria-invalid')) clearError();
+      });
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearError();
+        if (!name.value.trim()) return showError(name, 'Escribe tu nombre completo.');
+        if (!email.validity.valid) return showError(email, 'Escribe un correo electrónico válido.');
+        if (!travelers.validity.valid) return showError(travelers, 'Indica un número entero de viajeros entre 1 y 50.');
+
+        const data = new FormData(form);
+        const value = (key: string) => String(data.get(key) ?? '').trim();
+
+        const lines = [
+          `¡Hola ${form.dataset.siteName}! Quiero planear un viaje por Perú.`,
+          '',
+          `Nombre: ${value('name')}`,
+          `Correo: ${value('email')}`,
+        ];
+        if (value('phone')) lines.push(`Teléfono: ${value('phone')}`);
+        if (value('destination')) lines.push(`Destino: ${value('destination')}`);
+        if (value('date')) lines.push(`Fecha aproximada: ${value('date')}`);
+        if (value('travelers')) lines.push(`Viajeros: ${value('travelers')}`);
+        if (value('message')) lines.push('', value('message'));
+
+        const url = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+        window.open(url, '_blank', 'noopener');
+      });
+      // Enable the form only after its local submit handler is ready.
+      form.hidden = false;
+    }
+  }
+
+  if (!customElements.get('contact-form')) customElements.define('contact-form', ContactForm);
+</script>

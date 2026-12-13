@@ -1,0 +1,171 @@
+---
+/**
+ * "Sobre nosotros" (static for now). Order: hero on the Pallay Punchu photo, who we are with the
+ * team photo and figures, mission/vision, most chosen tours, why choose us + WhatsApp, FAQ.
+ * Figures come from site.stats so they match the home.
+ */
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FeaturedTours from '../components/home/FeaturedTours.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import FaqSection from '../components/ui/FaqSection.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { site } from '../config/site';
+import { aboutFaqs } from '../data/about-faqs';
+import { getShowcaseTours } from '../lib/api';
+import { whatsappLink } from '../lib/whatsapp';
+import heroImage from '../assets/sobre-nosotros/montana-pallay-punchu-cusco.webp';
+import andesImage from '../assets/sobre-nosotros/viajera-frente-a-los-andes.webp';
+import ponchoImage from '../assets/sobre-nosotros/viajera-con-poncho-en-machu-picchu.webp';
+
+const topTours = await getShowcaseTours({ title: 'Los tours más elegidos', category: { name: 'Más elegidos' } });
+
+const nf = new Intl.NumberFormat('es-PE');
+const travellers = site.stats.find((s) => s.label.includes('viajeros'));
+const tours = site.stats.find((s) => s.label.includes('tours'));
+const figures = [
+  travellers && { value: `${travellers.prefix}${nf.format(travellers.value)}`, label: 'Viajaron con nosotros' },
+  tours && { value: `${tours.prefix}${nf.format(tours.value)}`, label: 'Tours disponibles' },
+].filter((f): f is { value: string; label: string } => Boolean(f));
+
+const team = site.images.stats[0];
+
+const commitments: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'flag',
+    title: 'Misión',
+    text: 'Nuestra misión en Quechuas Travel es conectar a las personas con experiencias culturales y naturales únicas, diseñando viajes a medida que enriquezcan el espíritu y generen recuerdos imborrables para toda la vida.',
+  },
+  {
+    icon: 'lightbulb',
+    title: 'Visión',
+    text: 'Nuestra visión en Quechuas Travel es convertirnos en referentes del turismo a nivel nacional, inspirando a una comunidad de viajeros a explorar el planeta de manera auténtica, consciente y transformadora.',
+  },
+];
+
+/** SEO meta description (the hero intro uses `description`). */
+const metaDescription =
+  'Quechuas Travel Sobre nosotros Somos más que una agencia de viajes, somos un equipo de jóvenes apasionados por el turismo que creemos en ofrecer';
+const description =
+  'Somos más que una agencia de viajes, somos un equipo de jóvenes apasionados por el turismo que creemos en ofrecer experiencias únicas y significativas.';
+---
+
+<BaseLayout title="Sobre Nosotros" description={metaDescription} overlayHeader>
+  <!-- Hero -->
+  <PageHero id="about-title" title="Sobre nosotros" image={heroImage} alt="Montaña de colores Pallay Punchu en Cusco">
+    <Fragment slot="intro">{description}</Fragment>
+    <a
+      href={whatsappLink(`¡Hola ${site.name}! Quiero más información sobre sus tours.`)}
+      target="_blank"
+      rel="noopener"
+      class="btn mt-6 !min-h-12 gap-2 bg-white px-6 text-ink hover:bg-brand-soft"
+    >
+      <Icon name="whatsapp" size={20} class="text-whatsapp" /> Más información
+    </a>
+  </PageHero>
+
+  <!-- Quiénes somos -->
+  <Section id="quienes-somos" class="scroll-mt-24" aria-labelledby="quienes-title">
+    <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+      <div>
+        <h2 id="quienes-title" class="section-title">
+          Quiénes somos
+        </h2>
+        <p class="mt-1 text-lg font-semibold text-primary md:text-xl">Experiencias únicas</p>
+        <div class="mt-4 max-w-prose space-y-4 text-body">
+          <p>
+            En Quechuas Travel, no solo organizamos viajes, creamos puentes entre los viajeros y el legado vivo de los
+            Andes. Nacimos con la misión de compartir la riqueza de nuestra cultura, la majestuosidad de nuestras
+            montañas y la calidez de nuestra gente.
+          </p>
+          <p>
+            Creemos que viajar es una forma de honrar el pasado mientras disfrutamos el presente. Por eso, cada
+            itinerario está diseñado con un respeto profundo por la Pachamama y el deseo de que te lleves algo más que
+            una foto, una conexión real con el espíritu quechua.
+          </p>
+        </div>
+        <dl class="mt-8 grid max-w-md grid-cols-2 divide-x divide-line border-y border-line py-5">
+          {figures.map((f) => (
+            <div class="flex flex-col-reverse px-5 first:pl-0">
+              <dt class="mt-1 text-sm text-body">{f.label}</dt>
+              <dd class="text-4xl leading-none font-extrabold tracking-tight text-primary">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <Image
+        src={team.src}
+        alt={team.alt}
+        width={960}
+        height={540}
+        widths={[480, 720, 960]}
+        sizes="(min-width: 1024px) 45vw, 100vw"
+        fit="cover"
+        class="aspect-video w-full rounded-2xl object-cover"
+      />
+    </div>
+  </Section>
+
+  <!-- Nuestro compromiso -->
+  <Section tone="soft" aria-labelledby="compromiso-title">
+    <SectionHeader
+      id="compromiso-title"
+      title="Nuestro compromiso como Quechuas Travel"
+      intro="Creemos en un turismo que conecta, inspira y respeta. Nuestra estructura estratégica está diseñada para ofrecerte excelencia constante."
+    />
+
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
+      <div class="flex flex-col gap-4 lg:gap-6">
+        <Image
+          src={andesImage}
+          alt="Viajera contemplando las montañas de los Andes"
+          widths={[480, 804]}
+          sizes="(min-width: 1024px) 60vw, 100vw"
+          class="aspect-[804/288] w-full rounded-2xl object-cover"
+        />
+        <div class="grid flex-1 gap-4 sm:grid-cols-2 lg:gap-6">
+          {commitments.map((c) => (
+            <article class="flex flex-col rounded-2xl border border-line bg-white p-6 shadow-raised">
+              <span class="grid size-12 place-items-center rounded-full bg-brand-soft text-primary">
+                <Icon name={c.icon} size={24} />
+              </span>
+              <h3 class="mt-4 text-xl font-bold">{c.title}</h3>
+              <p class="mt-2 text-body">{c.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+      <Image
+        src={ponchoImage}
+        alt="Viajera con poncho andino frente a Machu Picchu"
+        widths={[476]}
+        sizes="(min-width: 1024px) 35vw, 100vw"
+        class="aspect-[4/5] w-full rounded-2xl object-cover max-lg:max-h-[28rem] lg:aspect-auto lg:h-full"
+      />
+    </div>
+  </Section>
+
+  <!-- Los tours más elegidos -->
+  {topTours.length > 0 && <FeaturedTours id="mas-elegidos-title" title="Los tours más elegidos" tours={topTours} />}
+
+  <!-- Por qué elegirnos -->
+  <CtaBand
+    closing={false}
+    tone="brand"
+    title="Somos tu mejor opción en viajes y turismo"
+    text="Somos tu mejor opción en viajes y turismo porque trabajamos con experiencia, compromiso y atención personalizada en cada servicio. Diseñamos recorridos bien organizados, con guías profesionales, transporte turístico autorizado y un acompañamiento constante que te permite viajar con total tranquilidad. Nuestro enfoque está en ofrecerte experiencias seguras, cómodas y alineadas a lo que realmente esperas de tu viaje."
+    href={whatsappLink(`¡Hola ${site.name}! Quiero conversar sobre un viaje por Perú.`)}
+    buttonLabel="Conversa con nosotros"
+  />
+
+  <!-- Preguntas frecuentes -->
+  <FaqSection
+    class="pb-14 md:pb-20"
+    faqs={aboutFaqs}
+    title="Preguntas frecuentes sobre Quechuas Travel"
+    intro="En esta sección encontrarás respuestas a las preguntas más comunes sobre Quechuas Travel, nuestros tours, servicios y formas de viaje. Aquí te brindamos información clara y útil para que planifiques tu experiencia con total confianza y conozcas cómo trabajamos antes de realizar tu reserva."
+  />
+</BaseLayout>

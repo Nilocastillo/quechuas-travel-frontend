@@ -1,0 +1,40 @@
+---
+/**
+ * Contáctanos (static for now): PageHero, then the contact intro and the shared map + form panel
+ * (same ContactPanel as the home, so the form behaves identically on both pages).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactPanel from '../components/contact/ContactPanel.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { getDestinations } from '../lib/api';
+import heroImage from '../assets/contacto/ninas-con-vestimenta-tradicional-cusco.webp';
+
+const destinations = await getDestinations();
+/** SEO meta description (the hero intro uses `description`). */
+const metaDescription =
+  'Contacto Quechuas Travel Somos más que una agencia de viajes, somos un equipo de jóvenes apasionados por el turismo que creemos en ofrecer experiencias';
+const description =
+  'Somos más que una agencia de viajes, somos un equipo de jóvenes apasionados por el turismo que creemos en ofrecer experiencias únicas y significativas.';
+---
+
+<BaseLayout title="Contáctanos" description={metaDescription} overlayHeader>
+  <PageHero
+    id="contact-title"
+    title="Contacto"
+    image={heroImage}
+    alt="Dos niñas con vestimenta tradicional andina sentadas frente a un muro inca en Cusco"
+  >
+    <Fragment slot="intro">{description}</Fragment>
+  </PageHero>
+
+  <Section class="pb-14 md:pb-20" aria-labelledby="comunicate-title">
+    <SectionHeader
+      id="comunicate-title"
+      title="Comunícate con nosotros"
+      intro="En Quechuas Travel, creemos que cada viaje es único y comienza con una conversación. Ya sea que estés planeando el Camino Inca o busques una escapada mágica al Valle Sagrado, nuestro equipo de expertos locales está listo para asesorarte."
+    />
+    <ContactPanel destinations={destinations} />
+  </Section>
+</BaseLayout>
