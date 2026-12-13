@@ -1,0 +1,11 @@
+dist/
+.astro/
+node_modules/
+bun.lock
+.claude/
+.agents/
+.agent/
+.codex/
+.atl/
+public/
+.impeccable/

@@ -22,3 +22,11 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# AI agent tooling (local only)
+.agent/
+.agents/
+.atl/
+.claude/
+.codex/
+odd/
