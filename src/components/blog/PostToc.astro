@@ -1,0 +1,56 @@
+---
+/**
+ * Post table of contents: links to the content's <h2> headings (ids from headingAnchors).
+ * Two layouts of the same list: "aside" (desktop sidebar) and "inline" (collapsible, above the
+ * content on mobile). Each one is hidden at the other breakpoint, so only one is ever announced.
+ */
+import type { HeadingAnchor } from '../../lib/api';
+
+interface Props {
+  items: HeadingAnchor[];
+  variant: 'aside' | 'inline';
+}
+const { items, variant } = Astro.props;
+const titleId = `toc-title-${variant}`;
+---
+
+{variant === 'aside' ? (
+  <nav aria-labelledby={titleId} class="hidden rounded-2xl border border-line bg-white p-5 lg:block">
+    <h2 id={titleId} class="text-lg font-bold text-ink">
+      En este artículo
+    </h2>
+    <ol class="mt-3 space-y-1 border-l border-line">
+      {items.map((item) => (
+        <li>
+          <a
+            href={`#${item.id}`}
+            class="-ml-px block border-l-2 border-transparent py-1.5 pl-3 text-sm leading-snug text-body hover:border-primary hover:text-primary focus-visible:border-primary focus-visible:text-primary"
+          >
+            {item.text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+) : (
+  <nav aria-labelledby={titleId} class="mb-8 lg:hidden">
+    <details class="group/toc rounded-2xl border border-line bg-white">
+      <summary class="flex cursor-pointer items-center justify-between gap-4 p-4 font-bold text-ink">
+        <span id={titleId}>En este artículo</span>
+        <span aria-hidden="true" class="text-muted transition-transform duration-200 group-open/toc:rotate-180">
+          ▾
+        </span>
+      </summary>
+      <ol class="space-y-1 border-t border-line px-4 py-3">
+        {items.map((item, i) => (
+          <li class="flex gap-2 text-sm leading-snug">
+            <span class="text-muted tabular-nums">{i + 1}.</span>
+            <a href={`#${item.id}`} class="text-body underline-offset-4 hover:text-primary hover:underline">
+              {item.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  </nav>
+)}

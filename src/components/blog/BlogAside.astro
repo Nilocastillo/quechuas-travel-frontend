@@ -1,0 +1,69 @@
+---
+/**
+ * Blog sidebar on the blog listing and every post: the tour categories, i.e. the destination pages
+ * (Tours en Cusco, Tours en Arequipa…), which are the only tour groupings with their own URL.
+ * Each one shows its hero photo from Strapi; the whole row is the link.
+ *
+ * With `toc` (a post with 2+ <h2>), the post index follows the categories and is the part that stays
+ * pinned while reading; otherwise the categories box is the pinned one.
+ */
+import { Image } from 'astro:assets';
+import { destinationPath, getDestinationPages, type HeadingAnchor } from '../../lib/api';
+import Icon from '../ui/Icon.astro';
+import PostToc from './PostToc.astro';
+
+interface Props {
+  toc?: HeadingAnchor[];
+}
+const toc = (Astro.props.toc ?? []).length >= 2 ? Astro.props.toc! : [];
+const destinations = await getDestinationPages();
+const pinned = 'lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]';
+---
+
+{(destinations.length > 0 || toc.length > 0) && (
+  <aside aria-label="Barra lateral del blog" class:list={['flex flex-col gap-6', !toc.length && pinned]}>
+    {destinations.length > 0 && (
+      <div aria-labelledby="blog-aside-title" role="region" class="rounded-2xl border border-line bg-white p-5">
+        <h2 id="blog-aside-title" class="text-lg font-bold text-ink">
+          Categorías de tours
+        </h2>
+        <ul class="mt-4 space-y-3">
+          {destinations.map((d) => (
+            <li>
+              <a
+                href={destinationPath(d.slug)}
+                class="group/dest flex items-center gap-3 rounded-xl p-1.5 -m-1.5 transition-colors hover:bg-surface-soft focus-visible:bg-surface-soft"
+              >
+                <span class="relative size-16 shrink-0 overflow-hidden rounded-xl bg-surface">
+                  {d.heroImage.src && (
+                    <Image
+                      src={d.heroImage.src}
+                      alt=""
+                      width={128}
+                      height={128}
+                      widths={[64, 128]}
+                      sizes="64px"
+                      fit="cover"
+                      loading="lazy"
+                      class="size-full object-cover transition-transform duration-500 ease-(--ease-smooth) group-hover/dest:scale-110"
+                    />
+                  )}
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block leading-snug font-bold text-ink group-hover/dest:text-primary">{d.title}</span>
+                  <span class="mt-0.5 block text-sm text-muted">Ver tours</span>
+                </span>
+                <Icon name="chevron" size={16} class="shrink-0 -rotate-90 text-muted" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {toc.length > 0 && (
+      <div class={pinned}>
+        <PostToc items={toc} variant="aside" />
+      </div>
+    )}
+  </aside>
+)}

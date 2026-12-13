@@ -1,0 +1,82 @@
+---
+/**
+ * Blog post (rendered by pages/[page].astro at /{slug}/, like the old WordPress posts).
+ * Hero with the featured image and title → content and FAQ beside the categories aside.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogLayout from '../components/blog/BlogLayout.astro';
+import PostToc from '../components/blog/PostToc.astro';
+import BlocksContent from '../components/ui/BlocksContent.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import FaqList from '../components/ui/FaqList.astro';
+import Icon from '../components/ui/Icon.astro';
+import JsonLd from '../components/ui/JsonLd.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import { excerpt, getBlogPage, headingAnchors, type BlogPost } from '../lib/api';
+import { formatDate } from '../lib/format';
+import { blogPostingSchema, breadcrumbSchema, faqPageSchema } from '../lib/schema';
+
+interface Props {
+  post: BlogPost;
+}
+const { post } = Astro.props;
+const blog = await getBlogPage();
+// Index of the content's <h2>; shown only when there are at least two.
+const toc = headingAnchors(post.content);
+
+const breadcrumbs = [
+  { name: 'Inicio', href: '/' },
+  { name: blog.title, href: blog.href },
+  { name: post.title, href: post.href },
+];
+const title = post.seo.title || post.title;
+const description = post.seo.description || excerpt(post.excerpt, 158) || post.title;
+const richText =
+  'space-y-4 text-body md:text-lg [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-brand [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-10 [&_h2]:scroll-mt-[calc(var(--header-h)+1.5rem)] [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-ink md:[&_h2]:text-3xl [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-ink [&_h4]:mt-6 [&_h4]:font-bold [&_h4]:text-ink [&_img]:my-6 [&_img]:h-auto [&_img]:w-full [&_img]:rounded-2xl [&_li]:mt-1.5 [&_li]:marker:text-brand [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={post.seo.image || post.image.src || undefined}
+  ogType="article"
+  overlayHeader
+>
+  <JsonLd slot="head" data={breadcrumbSchema(breadcrumbs)} />
+  <JsonLd slot="head" data={await blogPostingSchema(post, description)} />
+
+  <PageHero id="post-title" title={post.title} image={post.image.src} alt={post.image.alt}>
+    <p class="mt-3 flex items-center gap-2 text-sm font-semibold text-white/90 [text-shadow:0_1px_10px_rgb(0_0_0/0.4)] md:text-base">
+      <Icon name="calendar" size={16} class="shrink-0" />
+      <time datetime={post.publishedAt.toISOString()}>{formatDate(post.publishedAt)}</time>
+    </p>
+  </PageHero>
+
+  <Section class="!pt-5 pb-14 md:!pt-6 md:pb-20">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="mt-8 md:mt-10">
+      <BlogLayout toc={toc}>
+        {toc.length >= 2 && <PostToc items={toc} variant="inline" />}
+        <article>
+          <BlocksContent blocks={post.content} anchors class={`max-w-[72ch] ${richText}`} />
+        </article>
+
+        {post.faqs.items.length > 0 && (
+          <section aria-labelledby="faq-title" class="mt-14 md:mt-16">
+            <h2 id="faq-title" class="section-title">
+              {post.faqs.title ?? 'Preguntas frecuentes'}
+            </h2>
+            {post.faqs.intro?.length ? (
+              <BlocksContent blocks={post.faqs.intro} class="section-intro mt-3 space-y-3" />
+            ) : null}
+            <div class="mt-6">
+              <FaqList faqs={post.faqs.items} />
+            </div>
+            <JsonLd data={faqPageSchema(post.faqs.items)} />
+          </section>
+        )}
+      </BlogLayout>
+    </div>
+  </Section>
+</BaseLayout>

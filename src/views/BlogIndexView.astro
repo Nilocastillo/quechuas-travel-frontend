@@ -1,0 +1,85 @@
+---
+/**
+ * Blog listing (rendered by pages/[page].astro at the "Página de blog" slug, /blogs/ by default): hero
+ * (title, subtitle, rich description, photo) and the posts intro from Strapi, then every published post
+ * as a card, with the categories aside.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogLayout from '../components/blog/BlogLayout.astro';
+import PostCard from '../components/blog/PostCard.astro';
+import BlocksContent from '../components/ui/BlocksContent.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import JsonLd from '../components/ui/JsonLd.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import Section from '../components/ui/Section.astro';
+import { blocksToText, excerpt, getBlogPosts, type BlogPage } from '../lib/api';
+import { breadcrumbSchema } from '../lib/schema';
+
+interface Props {
+  page: BlogPage;
+}
+const { page } = Astro.props;
+const posts = await getBlogPosts();
+
+const breadcrumbs = [
+  { name: 'Inicio', href: '/' },
+  { name: page.title, href: page.href },
+];
+const title = page.seo.title || page.title;
+const description =
+  page.seo.description ||
+  excerpt([page.subtitle, blocksToText(page.description)].filter(Boolean).join('. '), 158) ||
+  page.title;
+// Until the hero photo is set in Strapi, the newest post's image keeps the hero from being blank.
+const heroImage = page.image ?? posts[0]?.image ?? null;
+---
+
+<BaseLayout title={title} description={description} image={page.seo.image || heroImage?.src || undefined} overlayHeader>
+  <JsonLd slot="head" data={breadcrumbSchema(breadcrumbs)} />
+
+  <PageHero id="blog-title" title={page.title} image={heroImage?.src ?? ''} alt={heroImage?.alt ?? ''}>
+    {page.subtitle && (
+      <p class="mt-2 text-lg font-semibold text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.4)] md:text-2xl">
+        {page.subtitle}
+      </p>
+    )}
+    {page.description?.length ? (
+      <BlocksContent
+        blocks={page.description}
+        class="mt-3 max-w-2xl space-y-3 text-[15px] text-white/90 [text-shadow:0_1px_10px_rgb(0_0_0/0.4)] md:text-lg"
+      />
+    ) : null}
+  </PageHero>
+
+  <Section class="!pt-5 pb-14 md:!pt-6 md:pb-20" aria-labelledby={page.posts.title ? 'posts-title' : undefined}>
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="mt-8 md:mt-10">
+      <BlogLayout>
+        {page.posts.title && (
+          <h2 id="posts-title" class="section-title">
+            {page.posts.title}
+          </h2>
+        )}
+        {page.posts.intro?.length ? (
+          <BlocksContent
+            blocks={page.posts.intro}
+            class="section-intro mt-3 space-y-3 [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+          />
+        ) : null}
+        {posts.length > 0 ? (
+          <ul class="mt-8 grid gap-6 sm:grid-cols-2">
+            {posts.map((post, i) => (
+              <li>
+                <PostCard post={post} eager={i < 2} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="mt-8 rounded-2xl border border-line p-8 text-body">
+            Muy pronto publicaremos nuestros primeros artículos.
+          </p>
+        )}
+      </BlogLayout>
+    </div>
+  </Section>
+</BaseLayout>

@@ -1,0 +1,50 @@
+---
+/** Blog post card for /blogs/: featured image, date, title (whole card clickable) and excerpt. */
+import { Image } from 'astro:assets';
+import type { BlogPost } from '../../lib/api';
+import { formatDate } from '../../lib/format';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  post: BlogPost;
+  eager?: boolean;
+}
+const { post, eager = false } = Astro.props;
+---
+
+<article class="group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow duration-300 ease-(--ease-smooth) hover:shadow-card-hover focus-within:shadow-card-hover">
+  {post.image.src && (
+    <div class="relative isolate aspect-[16/10] overflow-hidden bg-surface">
+      <Image
+        src={post.image.src}
+        alt={post.image.alt}
+        width={640}
+        height={400}
+        widths={[320, 480, 640]}
+        sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 92vw"
+        fit="cover"
+        loading={eager ? 'eager' : 'lazy'}
+        class="size-full object-cover will-change-transform transition-transform duration-500 ease-(--ease-smooth) group-hover/card:scale-105"
+      />
+    </div>
+  )}
+  <div class="flex flex-1 flex-col p-5">
+    <p class="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted uppercase">
+      <Icon name="calendar" size={14} class="shrink-0" />
+      <time datetime={post.publishedAt.toISOString()}>{formatDate(post.publishedAt)}</time>
+    </p>
+    <h3 class="mt-2 line-clamp-2 text-lg leading-snug font-bold">
+      <a
+        href={post.href}
+        class="after:absolute after:inset-0 after:z-[1] after:rounded-2xl group-hover/card:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+      >
+        {post.title}
+      </a>
+    </h3>
+    {post.excerpt && <p class="mt-2 line-clamp-3 text-sm text-body">{post.excerpt}</p>}
+    <div class="min-h-4 flex-1" aria-hidden="true"></div>
+    <p class="text-sm font-bold text-primary" aria-hidden="true">
+      Leer artículo →
+    </p>
+  </div>
+</article>
