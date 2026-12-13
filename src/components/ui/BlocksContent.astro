@@ -1,0 +1,152 @@
+---
+/**
+ * Renders Strapi Blocks (rich text). Headings are shifted so content never emits an h1.
+ * Editor images are optimized at build time (like every Strapi upload) and lazy-loaded.
+ * Class names for paragraphs/lists come from the parent via `class`.
+ */
+import { getImage } from 'astro:assets';
+import {
+  cleanBlocks,
+  headingAnchors,
+  toContentTable,
+  type BlockImage,
+  type BlockInline,
+  type BlockList,
+  type Blocks,
+  type ContentTable,
+} from '../../lib/api';
+import { strapiMediaUrl } from '../../lib/api/strapi';
+
+interface Props {
+  blocks: Blocks | null | undefined;
+  class?: string;
+  /** Give every <h2> the id from headingAnchors, so a table of contents can link to it. */
+  anchors?: boolean;
+}
+const { blocks, class: className, anchors = false } = Astro.props;
+const anchorIds = anchors ? headingAnchors(blocks).map(({ id }) => id) : [];
+
+const escape = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function inline(nodes: BlockInline[]): string {
+  return nodes
+    .map((node) => {
+      if (node.type === 'link') {
+        if (
+          !URL.canParse(node.url, Astro.url) ||
+          !['http:', 'https:', 'tel:', 'mailto:'].includes(new URL(node.url, Astro.url).protocol)
+        )
+          return inline(node.children);
+        const external = /^https?:\/\//.test(node.url);
+        const rel = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `<a href="${escape(node.url)}"${rel}>${inline(node.children)}</a>`;
+      }
+      let html = escape(node.text).replace(/\n/g, '<br>');
+      if (node.code) html = `<code>${html}</code>`;
+      if (node.bold) html = `<strong>${html}</strong>`;
+      if (node.italic) html = `<em>${html}</em>`;
+      if (node.underline) html = `<u>${html}</u>`;
+      if (node.strikethrough) html = `<s>${html}</s>`;
+      return html;
+    })
+    .join('');
+}
+
+function renderList(block: BlockList): string {
+  const tag = block.format === 'ordered' ? 'ol' : 'ul';
+  const items: string[] = [];
+  for (const child of block.children) {
+    if (child.type === 'list') {
+      if (!items.length) items.push('');
+      items[items.length - 1] += renderList(child);
+    } else {
+      items.push(inline(child.children));
+    }
+  }
+  return `<${tag}>${items.map((item) => `<li>${item}</li>`).join('')}</${tag}>`;
+}
+
+/**
+ * Editor table ("Tabla" option). Wide tables scroll sideways in a focusable region
+ * (WCAG 2.1.1: keyboard users must be able to scroll it).
+ */
+function renderTable(table: ContentTable): string {
+  const head = table.header ? table.rows[0] : null;
+  const body = table.header ? table.rows.slice(1) : table.rows;
+  const cells = (row: string[], tag: 'th' | 'td') =>
+    row.map((cell) => (tag === 'th' ? `<th scope="col">${escape(cell)}</th>` : `<td>${escape(cell)}</td>`)).join('');
+  return (
+    `<div class="content-table" role="region" aria-label="${escape(head?.filter(Boolean).join(', ') || 'Tabla')}" tabindex="0">` +
+    '<table>' +
+    (head ? `<thead><tr>${cells(head, 'th')}</tr></thead>` : '') +
+    `<tbody>${body.map((row) => `<tr>${cells(row, 'td')}</tr>`).join('')}</tbody>` +
+    '</table></div>'
+  );
+}
+
+async function renderImage({ image }: BlockImage): Promise<string> {
+  const width = Math.min(image.width || 1280, 1280);
+  const height =
+    image.width && image.height ? Math.round((image.height / image.width) * width) : Math.round(width * 0.66);
+  const optimized = await getImage({
+    src: strapiMediaUrl(image.url),
+    width,
+    height,
+    widths: [480, 768, width].filter((w, i, all) => w <= width && all.indexOf(w) === i),
+    sizes: '(min-width: 1024px) 760px, 92vw',
+    fit: 'cover',
+  });
+  const attributes: Record<string, unknown> = {
+    ...optimized.attributes,
+    src: optimized.src,
+    ...(optimized.srcSet.attribute && { srcset: optimized.srcSet.attribute }),
+    alt: image.alternativeText ?? '',
+    loading: 'lazy',
+    decoding: 'async',
+  };
+  const attrs = Object.entries(attributes)
+    .filter(([, value]) => value != null && value !== false)
+    .map(([key, value]) => ` ${key}="${escape(String(value))}"`)
+    .join('');
+  return `<img${attrs}>`;
+}
+
+const cleaned = cleanBlocks(blocks);
+const images = new Map(
+  await Promise.all(
+    cleaned
+      .filter((block): block is BlockImage => block.type === 'image')
+      .map(async (block) => [block, await renderImage(block)] as const),
+  ),
+);
+
+const html = cleaned
+  .map((block) => {
+    switch (block.type) {
+      case 'paragraph':
+        return `<p>${inline(block.children)}</p>`;
+      case 'heading': {
+        const level = Math.min(Math.max(block.level, 2), 6);
+        // Same order as headingAnchors: the n-th <h2> takes the n-th id.
+        const id = level === 2 && anchorIds.length ? ` id="${escape(anchorIds.shift()!)}"` : '';
+        return `<h${level}${id}>${inline(block.children)}</h${level}>`;
+      }
+      case 'quote':
+        return `<blockquote>${inline(block.children)}</blockquote>`;
+      case 'list':
+        return renderList(block);
+      case 'image':
+        return images.get(block) ?? '';
+      case 'code': {
+        const table = toContentTable(block);
+        return table ? renderTable(table) : '';
+      }
+      default:
+        return '';
+    }
+  })
+  .join('');
+---
+
+{html && <div class={className} set:html={html} />}

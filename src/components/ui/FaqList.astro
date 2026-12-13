@@ -1,0 +1,29 @@
+---
+import type { Faq } from '../../lib/api';
+import BlocksContent from './BlocksContent.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  faqs: Faq[];
+}
+const { faqs } = Astro.props;
+---
+
+<div class="divide-y divide-line border-b border-line">
+  {faqs.map((faq) => (
+    <details class="group/faq">
+      <summary class="flex items-center justify-between gap-6 py-4 text-base font-bold text-ink hover:text-primary">
+        <span>{faq.question}</span>
+        <Icon name="chevron" size={20} class="shrink-0 transition-transform duration-200 group-open/faq:rotate-180" />
+      </summary>
+      {faq.answerBlocks ? (
+        <BlocksContent
+          blocks={faq.answerBlocks}
+          class="max-w-[68ch] space-y-3 pb-5 text-body [&_a]:underline [&_li]:mt-1.5 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:text-ink [&_ul]:list-disc [&_ul]:pl-5 [&_li]:marker:text-brand"
+        />
+      ) : (
+        <p class="max-w-[68ch] pb-5 text-body">{faq.answer}</p>
+      )}
+    </details>
+  ))}
+</div>

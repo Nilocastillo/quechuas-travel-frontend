@@ -1,0 +1,118 @@
+---
+import { site } from '../../config/site';
+import { destinationPath, getNavigation, type Destination } from '../../lib/api';
+import { whatsappLink } from '../../lib/whatsapp';
+import Icon, { type IconName } from '../ui/Icon.astro';
+
+interface Props {
+  destinations: Destination[];
+}
+const { destinations } = Astro.props;
+const year = new Date().getFullYear();
+
+/** Menus from Strapi (Configuración del sitio > mainNav / legalNav). */
+const nav = await getNavigation();
+const explore = [{ label: 'Inicio', href: '/' }, ...nav.main];
+---
+
+<footer class="bg-ink text-[#bdbdbd]">
+  <div class="wrap grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="max-w-sm">
+      <img
+        src={site.logo.src}
+        alt={site.logo.alt}
+        width={site.logo.width}
+        height={site.logo.height}
+        class="h-auto w-44 brightness-0 invert"
+        loading="lazy"
+      />
+      <p class="mt-4 text-sm leading-relaxed">
+        Agencia de turismo en Cusco. Diseñamos tours por Perú con guías locales, traslados y entradas resueltos de
+        principio a fin.
+      </p>
+      <ul class="mt-6 flex gap-2">
+        {site.socials.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener"
+              class="grid size-10 place-items-center rounded-full border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-ink"
+            >
+              <Icon name={s.icon as IconName} size={20} label={s.name} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <nav aria-labelledby="f-explorar">
+      <h2 id="f-explorar" class="mb-4 text-base font-bold text-white">
+        Explorar
+      </h2>
+      <ul class="space-y-2.5 text-sm">
+        {explore.map((l) => (
+          <li>
+            <a class="hover:text-white" href={l.href}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="f-destinos">
+      <h2 id="f-destinos" class="mb-4 text-base font-bold text-white">
+        Destinos
+      </h2>
+      <ul class="space-y-2.5 text-sm">
+        {destinations.map((d) => (
+          <li>
+            <a class="hover:text-white" href={destinationPath(d.slug)}>
+              Tours en {d.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <h2 class="mb-4 text-base font-bold text-white">Contacto</h2>
+      <address class="space-y-3 text-sm not-italic">
+        <p class="flex gap-3">
+          <Icon name="pin" class="mt-1 text-brand" /> {site.address.full}
+        </p>
+        <p class="flex gap-3">
+          <Icon name="clock" class="mt-1 text-brand" /> {site.hours.label}
+        </p>
+        <p class="flex gap-3">
+          <Icon name="whatsapp" class="mt-1 text-brand" />
+          <a class="hover:text-white" href={whatsappLink()} target="_blank" rel="noopener">
+            {site.whatsapp.display}
+          </a>
+        </p>
+      </address>
+    </div>
+  </div>
+
+  <div class="border-t border-white/10">
+    <div class="wrap flex flex-col gap-4 py-6 text-xs text-[#9e9e9e] lg:flex-row lg:items-center lg:justify-between">
+      <p>
+        © {year} {site.legal.businessName}. RUC {site.legal.ruc}
+      </p>
+      {nav.legal.length > 0 && (
+        <nav aria-label="Legales">
+          <ul class="flex flex-wrap gap-x-5 gap-y-2">
+            {nav.legal.map((l) => (
+              <li>
+                <a class="hover:text-white" href={l.href}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,60 @@
+---
+/**
+ * Carrusel horizontal con scroll-snap. Sin JS sigue siendo desplazable (táctil, trackpad, teclado);
+ * el custom element solo añade las flechas en escritorio.
+ * Los hijos deben ser <li>.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  label: string;
+  size?: 'md' | 'sm';
+}
+const { label, size = 'md' } = Astro.props;
+---
+
+<snap-carousel class="relative block">
+  {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- Allow arrow-key scrolling without JavaScript. */}
+  <ul class="carousel-track" data-size={size} data-track aria-label={label} tabindex="0">
+    <slot />
+  </ul>
+  <button type="button" class="btn-round absolute top-[38%] -left-5 z-10 hidden -translate-y-1/2" data-prev>
+    <Icon name="chevron" class="rotate-90" />
+    <span class="sr-only">Anterior</span>
+  </button>
+  <button type="button" class="btn-round absolute top-[38%] -right-5 z-10 hidden -translate-y-1/2" data-next>
+    <Icon name="chevron" class="-rotate-90" />
+    <span class="sr-only">Siguiente</span>
+  </button>
+</snap-carousel>
+
+<script>
+  class SnapCarousel extends HTMLElement {
+    #ac?: AbortController;
+    connectedCallback() {
+      this.#ac = new AbortController();
+      const { signal } = this.#ac;
+      const track = this.querySelector<HTMLElement>('[data-track]');
+      const prev = this.querySelector<HTMLButtonElement>('[data-prev]');
+      const next = this.querySelector<HTMLButtonElement>('[data-next]');
+      if (!track || !prev || !next) return;
+      prev.classList.add('lg:grid');
+      next.classList.add('lg:grid');
+      const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      const page = () => track.clientWidth * 0.9;
+      const sync = () => {
+        prev.disabled = track.scrollLeft <= 4;
+        next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      };
+      prev.addEventListener('click', () => track.scrollBy({ left: -page(), behavior }), { signal });
+      next.addEventListener('click', () => track.scrollBy({ left: page(), behavior }), { signal });
+      track.addEventListener('scroll', sync, { passive: true, signal });
+      window.addEventListener('resize', sync, { signal });
+      sync();
+    }
+    disconnectedCallback() {
+      this.#ac?.abort();
+    }
+  }
+  if (!customElements.get('snap-carousel')) customElements.define('snap-carousel', SnapCarousel);
+</script>

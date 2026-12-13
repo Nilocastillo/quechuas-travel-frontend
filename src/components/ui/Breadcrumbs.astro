@@ -1,0 +1,30 @@
+---
+interface Props {
+  items: { name: string; href: string }[];
+}
+const { items } = Astro.props;
+---
+
+<nav aria-label="Migas de pan" class="text-sm text-muted">
+  <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    {items.map((it, i) => {
+      const last = i === items.length - 1;
+      return (
+        <li class="flex items-center gap-2">
+          {last ? (
+            <span aria-current="page" class="text-ink">
+              {it.name}
+            </span>
+          ) : (
+            <>
+              <a href={it.href} class="underline-offset-4 hover:text-ink hover:underline">
+                {it.name}
+              </a>
+              <span aria-hidden="true">›</span>
+            </>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>

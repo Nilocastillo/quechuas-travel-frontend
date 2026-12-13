@@ -1,0 +1,16 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  rating: number;
+  size?: number;
+  /** Overrides the star color (default: text-star). */
+  class?: string;
+}
+const { rating, size = 16, class: className = 'text-star' } = Astro.props;
+---
+
+<span class:list={['inline-flex gap-0.5', className]} role="img" aria-label={`${rating} de 5 estrellas`}>
+  {Array.from({ length: 5 }, (_, i) => (
+    <Icon name="star" size={size} class={i < Math.round(rating) ? '' : 'opacity-20'} />
+  ))}
+</span>

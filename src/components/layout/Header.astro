@@ -1,0 +1,283 @@
+---
+import { site } from '../../config/site';
+import { destinationPath, getNavigation, type Destination } from '../../lib/api';
+import { generalContactLink } from '../../lib/whatsapp';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  destinations: Destination[];
+  /**
+   * Sobre el hero de la home: empieza transparente y gana "vidrio" (blanco translúcido + blur)
+   * progresivamente con el scroll. Ver .header--overlay en global.css.
+   */
+  overlay?: boolean;
+}
+
+const { destinations, overlay = false } = Astro.props;
+const path = Astro.url.pathname;
+const inTours = path.startsWith('/tours-en-');
+/** Main menu from Strapi (Configuración del sitio > mainNav). */
+const { main: mainNav } = await getNavigation();
+---
+
+<site-header
+  class:list={[
+    // Alto fijo con el borde DENTRO (border-box): el hero sube exactamente --header-h.
+    'sticky top-0 z-50 block h-(--header-h) border-b',
+    // Sobre el hero, los colores los pone .header--overlay (global.css), sin clases base que se filtren.
+    overlay ? 'header--overlay' : 'border-line bg-white text-ink',
+  ]}
+  data-overlay={overlay ? 'true' : undefined}
+  data-solid={overlay ? 'false' : 'true'}
+>
+  <div class="wrap flex h-full items-center justify-between gap-4">
+    <a href="/" class="flex min-h-11 shrink-0 items-center" aria-label={`${site.name}, ir al inicio`}>
+      <img
+        src={site.logo.src}
+        alt={site.logo.alt}
+        width={site.logo.width}
+        height={site.logo.height}
+        class="site-logo h-auto w-20 md:w-24"
+        loading="eager"
+      />
+    </a>
+
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex items-center gap-1 text-[0.9375rem] font-semibold">
+        <li class="relative" data-dropdown>
+          <button
+            type="button"
+            class:list={[
+              'flex items-center gap-1 rounded-full px-4 py-2 transition-colors hover:bg-current/10',
+              inTours && (overlay ? 'underline decoration-2 underline-offset-8' : 'text-primary'),
+            ]}
+            aria-expanded="false"
+            aria-controls="menu-tours"
+            data-dropdown-trigger
+          >
+            Tours
+            <Icon name="chevron" size={16} class="transition-transform [[aria-expanded=true]>&]:rotate-180" />
+          </button>
+          <div
+            id="menu-tours"
+            class="invisible absolute top-full left-0 translate-y-1 pt-2 opacity-0 transition-[opacity,visibility,translate] duration-200 data-[open=true]:visible data-[open=true]:translate-y-0 data-[open=true]:opacity-100"
+            data-dropdown-panel
+          >
+            <ul class="w-64 rounded-2xl border border-line bg-white p-2 text-ink shadow-float">
+              {destinations.map((d) => (
+                <li>
+                  <a
+                    href={destinationPath(d.slug)}
+                    class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-surface"
+                    aria-current={path.startsWith(destinationPath(d.slug)) ? 'page' : undefined}
+                  >
+                    <span>{d.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+        {mainNav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="rounded-full px-4 py-2 transition-colors hover:bg-current/10"
+              aria-current={path.startsWith(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={generalContactLink()} class="btn btn-primary hidden sm:inline-flex" target="_blank" rel="noopener">
+        Reservar ahora
+      </a>
+      <button
+        type="button"
+        class="grid size-11 place-items-center rounded-full hover:bg-current/10 lg:hidden"
+        aria-expanded="false"
+        aria-controls="menu-movil"
+        aria-haspopup="dialog"
+        data-mobile-trigger
+      >
+        <span class="sr-only">Abrir menú</span>
+        <Icon name="menu" size={24} />
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú móvil -->
+  <dialog
+    id="menu-movil"
+    aria-label="Menú móvil"
+    class="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none flex-col overflow-y-auto bg-white text-ink open:flex"
+    data-mobile-panel
+  >
+    <div class="wrap flex h-(--header-h) shrink-0 items-center justify-between border-b border-line">
+      <a href="/" class="flex min-h-11 shrink-0 items-center" aria-label={`${site.name}, ir al inicio`}>
+        <img
+          src={site.logo.src}
+          alt={site.logo.alt}
+          width={site.logo.width}
+          height={site.logo.height}
+          class="h-auto w-20 md:w-24"
+        />
+      </a>
+      <button
+        type="button"
+        class="grid size-11 place-items-center rounded-full text-ink hover:bg-surface"
+        data-mobile-close
+      >
+        <span class="sr-only">Cerrar menú</span>
+        <Icon name="x" size={24} />
+      </button>
+    </div>
+    <nav aria-label="Menú móvil" class="wrap flex flex-1 flex-col gap-8 pt-6 pb-10">
+      <div>
+        <p class="mb-3 text-sm font-semibold text-muted">Tours por destino</p>
+        <ul class="flex flex-col divide-y divide-line border-y border-line text-lg font-bold text-ink">
+          {destinations.map((d) => (
+            <li>
+              <a
+                href={destinationPath(d.slug)}
+                class="flex items-center gap-3 py-3.5 hover:text-primary"
+                aria-current={path.startsWith(destinationPath(d.slug)) ? 'page' : undefined}
+              >
+                <span class="flex-1">{d.name}</span>
+                <Icon name="chevron" size={20} class="shrink-0 -rotate-90 text-muted" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ul class="flex flex-col divide-y divide-line border-y border-line text-lg font-bold text-ink">
+        {mainNav.map((item) => (
+          <li>
+            <a href={item.href} class="block py-3.5 hover:text-primary">
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a href={generalContactLink()} class="btn btn-primary mt-auto w-full" target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> Reservar por WhatsApp
+      </a>
+    </nav>
+  </dialog>
+</site-header>
+
+<script>
+  class SiteHeader extends HTMLElement {
+    #ac?: AbortController;
+
+    connectedCallback() {
+      this.#ac = new AbortController();
+      const { signal } = this.#ac;
+
+      /*
+       * Header sobre el hero. Si el navegador soporta scroll-driven animations (y no se pide
+       * movimiento reducido), TODO lo hace el CSS y no hay listener. Si no, se alterna
+       * data-solid con el scroll y el CSS lo suaviza con transiciones.
+       */
+      const cssDriven =
+        CSS.supports('animation-timeline: view()') &&
+        CSS.supports('timeline-scope: none') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (this.dataset.overlay === 'true' && !cssDriven) {
+        const update = () => (this.dataset.solid = String(window.scrollY > 24));
+        update();
+        window.addEventListener('scroll', update, { passive: true, signal });
+      }
+
+      // Dropdown de destinos: click/teclado + hover con puntero fino.
+      const dropdown = this.querySelector<HTMLElement>('[data-dropdown]');
+      const trigger = this.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+      const panel = this.querySelector<HTMLElement>('[data-dropdown-panel]');
+      if (dropdown && trigger && panel) {
+        const setOpen = (open: boolean) => {
+          trigger.setAttribute('aria-expanded', String(open));
+          panel.dataset.open = String(open);
+        };
+        trigger.addEventListener('click', () => setOpen(trigger.getAttribute('aria-expanded') !== 'true'), { signal });
+        if (matchMedia('(hover: hover)').matches) {
+          dropdown.addEventListener('mouseenter', () => setOpen(true), { signal });
+          dropdown.addEventListener('mouseleave', () => setOpen(false), { signal });
+        }
+        dropdown.addEventListener(
+          'focusout',
+          (e) => {
+            if (!dropdown.contains(e.relatedTarget as Node)) setOpen(false);
+          },
+          { signal },
+        );
+        dropdown.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Escape') {
+              setOpen(false);
+              trigger.focus();
+            }
+          },
+          { signal },
+        );
+      }
+
+      // Menú móvil a pantalla completa.
+      const mTrigger = this.querySelector<HTMLButtonElement>('[data-mobile-trigger]');
+      const mPanel = this.querySelector<HTMLDialogElement>('[data-mobile-panel]');
+      const mClose = this.querySelector<HTMLButtonElement>('[data-mobile-close]');
+      if (mTrigger && mPanel && mClose) {
+        const desktop = matchMedia('(min-width: 64rem)');
+        mTrigger.addEventListener(
+          'click',
+          () => {
+            mPanel.showModal();
+            mTrigger.setAttribute('aria-expanded', 'true');
+            mClose.focus({ preventScroll: true });
+          },
+          { signal },
+        );
+        mClose.addEventListener('click', () => mPanel.close(), { signal });
+        desktop.addEventListener(
+          'change',
+          () => {
+            if (desktop.matches && mPanel.open) mPanel.close();
+          },
+          { signal },
+        );
+        mPanel.addEventListener(
+          'close',
+          () => {
+            if (mPanel.open) return;
+            mTrigger.setAttribute('aria-expanded', 'false');
+            (desktop.matches ? trigger : mTrigger)?.focus({ preventScroll: true });
+          },
+          { signal },
+        );
+
+        // The modal makes the page inert. Wrap Tab at the edges to avoid leaving for browser chrome.
+        const links = mPanel.querySelectorAll<HTMLAnchorElement>('a[href]');
+        const first = links[0];
+        const last = links[links.length - 1];
+        mPanel.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.key !== 'Tab' || event.target !== (event.shiftKey ? first : last)) return;
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          },
+          { signal },
+        );
+      }
+    }
+
+    disconnectedCallback() {
+      this.#ac?.abort();
+    }
+  }
+  if (!customElements.get('site-header')) customElements.define('site-header', SiteHeader);
+</script>

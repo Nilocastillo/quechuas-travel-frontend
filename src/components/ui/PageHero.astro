@@ -1,0 +1,67 @@
+---
+/**
+ * Full-bleed page hero that slides under the transparent header (pages render BaseLayout with
+ * `overlayHeader`; see .header--overlay in global.css). Title bottom-left, intro below it and
+ * optional actions (default slot). Used by destination pages, Sobre nosotros and Contáctanos.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Imported asset (preferred) or remote URL. */
+  image: ImageMetadata | string;
+  alt: string;
+}
+const { id, title, image, alt } = Astro.props;
+---
+
+<section
+  class="hero-timeline relative isolate -mt-(--header-h) flex hero-height flex-col justify-end overflow-hidden bg-ink"
+  aria-labelledby={id}
+>
+  {!image ? null : typeof image === 'string' ? (
+    <Image
+      src={image}
+      alt={alt}
+      width={1920}
+      height={1200}
+      fit="cover"
+      widths={[640, 960, 1280, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-20 size-full object-cover"
+    />
+  ) : (
+    <Image
+      src={image}
+      alt={alt}
+      widths={[640, 960, 1280, 1920]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-20 size-full object-cover"
+    />
+  )}
+  <div
+    class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.05)_30%,rgb(0_0_0/0.75)_100%)]"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="hero-topshade absolute inset-x-0 top-0 -z-10 h-[140px] bg-[linear-gradient(180deg,rgb(0_0_0/0.45),rgb(0_0_0/0))]"
+    aria-hidden="true"
+  ></div>
+  <div class="wrap pt-[calc(var(--header-h)+2rem)] pb-8 md:pb-14">
+    <h1 id={id} class="text-[2.5rem] text-white [text-shadow:0_2px_16px_rgb(0_0_0/0.3)] sm:text-6xl md:text-7xl">
+      {title}
+    </h1>
+    {Astro.slots.has('intro') && (
+      <p class="mt-3 max-w-2xl text-[15px] text-white/90 [text-shadow:0_1px_10px_rgb(0_0_0/0.4)] md:text-lg">
+        <slot name="intro" />
+      </p>
+    )}
+    <slot />
+  </div>
+</section>

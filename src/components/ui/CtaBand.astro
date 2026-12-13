@@ -1,0 +1,70 @@
+---
+import { generalContactLink } from '../../lib/whatsapp';
+import { site } from '../../config/site';
+import type { Blocks } from '../../lib/api';
+import BlocksContent from './BlocksContent.astro';
+import Icon from './Icon.astro';
+import Section from './Section.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+  /** Rich text from Strapi; replaces `text` when present. */
+  textBlocks?: Blocks | null;
+  href?: string;
+  buttonLabel?: string;
+  /** "brand": solid brand-color card with a white button. */
+  tone?: 'default' | 'brand';
+  /** Closing block of the page: adds the space before the footer (default true). */
+  closing?: boolean;
+  /** Heading id; set a distinct one when a page has more than one band. */
+  id?: string;
+}
+const {
+  title = '¿Listo para descubrir Perú a tu manera?',
+  text = 'Cuéntanos tus fechas y qué quieres ver. Te respondemos por WhatsApp con un itinerario y precio cerrado.',
+  href = generalContactLink(),
+  buttonLabel = 'Escríbenos por WhatsApp',
+  tone = 'default',
+  closing = true,
+  textBlocks,
+  id = 'cta-title',
+} = Astro.props;
+const brand = tone === 'brand';
+---
+
+<Section class={closing ? 'pb-14 md:pb-20' : undefined} aria-labelledby={id}>
+  <div
+    class:list={[
+      'flex flex-col gap-6 rounded-2xl p-6 md:flex-row md:items-center md:justify-between md:p-10',
+      brand ? 'bg-primary-hover text-white' : 'bg-surface',
+    ]}
+  >
+    <div class="max-w-2xl">
+      <h2 id={id} class:list={['text-2xl md:text-3xl', brand && 'text-white']}>
+        {title}
+      </h2>
+      {textBlocks?.length ? (
+        <BlocksContent
+          blocks={textBlocks}
+          class={`mt-2 space-y-3 [&_a]:underline ${brand ? 'text-white/90' : 'text-body'}`}
+        />
+      ) : text ? (
+        <p class:list={['mt-2', brand ? 'text-white/90' : 'text-body']}>{text}</p>
+      ) : null}
+    </div>
+    <div class="flex shrink-0 flex-col items-start gap-2 md:items-end">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener"
+        class:list={['btn !min-h-12 px-6', brand ? 'bg-white text-primary-hover hover:bg-brand-soft' : 'btn-primary']}
+      >
+        <Icon name="whatsapp" /> {buttonLabel}
+      </a>
+      <p class:list={['text-xs', brand ? 'text-white' : 'text-muted']}>
+        {site.whatsapp.display}, {site.hours.label}
+      </p>
+    </div>
+  </div>
+</Section>

@@ -1,0 +1,47 @@
+---
+/** FAQ block: heading and intro default to the home copy; questions come from Strapi or static data. */
+import type { Blocks, Faq } from '../../lib/api';
+import BlocksContent from './BlocksContent.astro';
+import { faqPageSchema } from '../../lib/schema';
+import FaqList from './FaqList.astro';
+import JsonLd from './JsonLd.astro';
+import Section from './Section.astro';
+
+interface Props {
+  faqs: Faq[];
+  title?: string;
+  intro?: string;
+  /** Rich intro from Strapi; replaces `intro` when present. */
+  introBlocks?: Blocks | null;
+  /** Extra classes for the section (e.g. the closing `pb-14 md:pb-20`). */
+  class?: string;
+}
+const {
+  faqs,
+  class: className,
+  introBlocks,
+  title = 'Preguntas frecuentes',
+  intro = 'En esta sección respondemos las dudas más comunes de quienes están evaluando viajar con una agencia de turismo en Perú. Aquí encontrarás información clara y útil para entender cómo trabajamos y qué puedes esperar antes de iniciar tu viaje, con el objetivo de que tomes una decisión con confianza.',
+} = Astro.props;
+---
+
+{faqs.length > 0 && (
+  <Section class={className} aria-labelledby="faq-title">
+    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-12">
+      <div class="lg:pt-3">
+        <h2 id="faq-title" class="section-title">
+          {title}
+        </h2>
+        {introBlocks?.length ? (
+          <BlocksContent blocks={introBlocks} class="section-intro mt-3 space-y-3" />
+        ) : (
+          <p class="section-intro mt-3">{intro}</p>
+        )}
+      </div>
+      <div>
+        <FaqList faqs={faqs} />
+      </div>
+    </div>
+    <JsonLd data={faqPageSchema(faqs)} />
+  </Section>
+)}

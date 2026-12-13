@@ -1,0 +1,639 @@
+@import 'tailwindcss';
+
+/*
+ * Quechuas Travel — estilo marketplace (referencia: GetYourGuide).
+ * Paleta tomada del CSS de marca:
+ *  - brand (#00AFCF): badges, iconos, acentos, links en hover. NUNCA con texto blanco (no pasa AA).
+ *  - primary (#007389): botones principales con texto blanco (AA).
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-ink: #171717; /* títulos */
+  --color-body: #3c3c3c; /* texto */
+  --color-muted: #6b6b6b; /* texto secundario */
+  --color-line: #e5e5e5; /* bordes */
+  --color-surface: #f2f2f2; /* bandas grises */
+  --color-surface-soft: #f7f7f7;
+
+  --color-brand: #00afcf;
+  --color-brand-soft: #e6f7fa;
+  --color-primary: #007389;
+  --color-primary-hover: #005f72;
+
+  --color-whatsapp: #25d366;
+  /* Tripadvisor (testimonials band): brand green for graphics, deep green for text (AA on white and soft) */
+  --color-tripadvisor: #34e0a1;
+  --color-tripadvisor-deep: #00704a;
+  --color-tripadvisor-soft: #e8faf2;
+  --color-star: #171717;
+  --color-danger: #b42318; /* form errors */
+
+  /* Secondary: deep petrol blue for highlight surfaces (badges, price header, icon circles). Never text. */
+  --color-petrol: #12324a;
+  --color-petrol-soft: #e8eef3;
+
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --shadow-card: 0 2px 12px rgb(0 0 0 / 0.08);
+  --shadow-card-hover: 0 8px 24px rgb(0 0 0 / 0.12);
+  --shadow-float: 0 4px 20px rgb(0 0 0 / 0.14);
+  /* Soft raised surfaces (feature and mission cards) and their hover */
+  --shadow-raised: 0 10px 30px -20px rgb(0 0 0 / 0.25);
+  --shadow-raised-hover: 0 14px 34px -18px rgb(0 115 137 / 0.35);
+  /* Raised surfaces on the Tripadvisor band (review cards, rating summary) */
+  --shadow-tripadvisor: 0 8px 24px -16px rgb(0 112 74 / 0.35);
+
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Alto del header: ÚNICA fuente para todo lo que depende de él (hero, sticky, anclas). */
+:root {
+  --header-h: 4rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --header-h: 4.5rem;
+  }
+}
+
+@layer base {
+  html {
+    color: var(--color-body);
+    background: var(--color-white);
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-tap-highlight-color: transparent;
+    accent-color: var(--color-primary);
+    caret-color: var(--color-primary);
+  }
+  ::selection {
+    background: var(--color-brand-soft);
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--color-ink);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Section heading and intro: the one scale for every h2 of a page section. */
+  .section-title {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+  }
+  @media (min-width: 768px) {
+    .section-title {
+      font-size: 1.75rem;
+    }
+  }
+  .section-intro {
+    max-width: 65ch;
+    color: var(--color-muted);
+  }
+
+  /* Table from the Strapi editor's "Tabla" option (rendered by BlocksContent in every editor of the
+     site). Scrolls sideways on small screens instead of squeezing the cells. Its own white surface,
+     colors and no text shadow keep it readable over hero photos and colored bands too. */
+  .content-table {
+    margin-block: 2rem;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 1rem;
+    background: white;
+    color: var(--color-body);
+    text-shadow: none;
+  }
+  .content-table:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  .content-table table {
+    width: 100%;
+    min-width: 32rem;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9375rem;
+  }
+  .content-table th,
+  .content-table td {
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+  }
+  .content-table thead {
+    background: var(--color-surface-soft);
+    color: var(--color-ink);
+  }
+  .content-table th {
+    font-weight: 700;
+  }
+  .content-table tbody tr + tr,
+  .content-table thead + tbody tr:first-child {
+    border-top: 1px solid var(--color-line);
+  }
+  .content-table td {
+    color: var(--color-body);
+  }
+
+  /* Hero height: the one value for the home hero and every PageHero. */
+  .hero-height {
+    min-height: 80svh; /* fits the home hero content (title, intro, search) on phones */
+  }
+  @media (min-width: 768px) {
+    .hero-height {
+      min-height: min(80svh, 700px);
+    }
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 768px) {
+    .wrap {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.2s;
+  }
+  .btn-primary {
+    background: var(--color-primary);
+    color: var(--color-white);
+  }
+  .btn-primary:hover {
+    background: var(--color-primary-hover);
+  }
+  .btn-outline {
+    background: var(--color-white);
+    color: var(--color-ink);
+    border: 1px solid var(--color-ink);
+  }
+  .btn-outline:hover {
+    background: var(--color-surface);
+  }
+  .btn-dark {
+    background: var(--color-ink);
+    color: var(--color-white);
+  }
+  .btn-dark:hover {
+    background: #333;
+  }
+
+  /* Botón circular de carrusel / favoritos */
+  .btn-round {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: var(--color-white);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-card);
+    border: 1px solid var(--color-line);
+    transition:
+      box-shadow 0.2s,
+      opacity 0.2s;
+  }
+  .btn-round:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+  .btn-round:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Chip / pill de filtro */
+  .chip {
+    /* relative: contiene el input .sr-only (si no, escapa del contenedor con scroll) */
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-weight: 600;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--color-ink);
+  }
+  .chip[aria-pressed='true'],
+  .chip:has(input:checked) {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-white);
+  }
+  .chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Carrusel horizontal (ver components/ui/Carousel.astro) */
+  .carousel-track {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-block: 0.25rem 1rem;
+  }
+  .carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+  .carousel-track > li {
+    flex: 0 0 auto;
+    width: 78%;
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .carousel-track > li {
+      width: calc((100% - 1rem) / 2);
+    }
+  }
+  @media (min-width: 1024px) {
+    .carousel-track > li {
+      width: calc((100% - 3rem) / 4);
+    }
+  }
+  .carousel-track[data-size='sm'] > li {
+    width: 44%;
+  }
+  /* Places gallery inside the tour's main column: ~2.5 cards visible on wide screens. */
+  .carousel-track[data-size='place'] > li {
+    width: 78%;
+  }
+  @media (min-width: 640px) {
+    .carousel-track[data-size='place'] > li {
+      width: calc((100% - 2rem) / 2.4);
+    }
+  }
+  /* Itinerary day cards: animate open/close where ::details-content is supported. */
+  @supports selector(::details-content) {
+    @media (prefers-reduced-motion: no-preference) {
+      .itinerary-day {
+        interpolate-size: allow-keywords;
+      }
+      .itinerary-day::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size 0.3s ease,
+          content-visibility 0.3s allow-discrete;
+      }
+      .itinerary-day[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+
+  /*
+   * Native CSS carousel controls (::scroll-button / ::scroll-marker, Chromium 135+).
+   * Progressive enhancement: other browsers keep the plain scroll-snap slider.
+   */
+  @supports selector(::scroll-button(*)) {
+    .place-slider {
+      anchor-name: --place-slider;
+      scroll-marker-group: after;
+    }
+    .place-slider::scroll-button(*) {
+      position: absolute;
+      position-anchor: --place-slider;
+      top: anchor(38%);
+      translate: 0 -50%;
+      z-index: 10;
+      display: none;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      border: 1px solid var(--color-line);
+      border-radius: 9999px;
+      background: #fff;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .place-slider::scroll-button(left) {
+      content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23171717' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E") /
+        'Anterior';
+      left: calc(anchor(left) - 1.25rem);
+    }
+    .place-slider::scroll-button(right) {
+      content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23171717' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18l6-6-6-6'/%3E%3C/svg%3E") /
+        'Siguiente';
+      left: calc(anchor(right) - 1.5rem);
+    }
+    .place-slider::scroll-button(*):hover {
+      box-shadow: var(--shadow-card-hover);
+    }
+    .place-slider::scroll-button(*):focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    .place-slider::scroll-button(*):disabled {
+      opacity: 0;
+      cursor: default;
+    }
+    /* Arrows only where there is a pointer and room; touch users swipe. */
+    @media (min-width: 640px) {
+      .place-slider::scroll-button(*) {
+        display: grid;
+        place-items: center;
+      }
+    }
+    .place-slider::scroll-marker-group {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .place-slider > li::scroll-marker {
+      content: '';
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 9999px;
+      background: var(--color-line);
+      transition:
+        inline-size 0.2s,
+        background-color 0.2s;
+    }
+    .place-slider > li::scroll-marker:target-current {
+      inline-size: 1.5rem;
+      background: var(--color-primary);
+    }
+    .place-slider > li::scroll-marker:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .place-slider {
+        scroll-behavior: smooth;
+      }
+    }
+  }
+  @media (min-width: 640px) {
+    .carousel-track[data-size='sm'] > li {
+      width: calc((100% - 2rem) / 3);
+    }
+  }
+  @media (min-width: 1024px) {
+    .carousel-track[data-size='sm'] > li {
+      width: calc((100% - 5rem) / 6);
+    }
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Fade-in sutil al hacer scroll: solo con JS y si el usuario acepta movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.5s var(--ease-smooth),
+      transform 0.5s var(--ease-smooth);
+  }
+  html.js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Header sobre el hero (home y destinos) ----------
+ * Estado inicial (scrollY 0): totalmente transparente, texto y logo blancos.
+ * 1) Con animation-timeline: animación ligada a la SALIDA del hero (timeline --hero, en % de su
+ *    alto): vidrio completo cuando ~35 % del hero ya pasó. Sin JS y sin transiciones.
+ * 2) Sin soporte (Firefox) o con movimiento reducido: el JS alterna data-solid con el scroll y
+ *    las transiciones suavizan el cambio (con movimiento reducido el cambio es inmediato).
+ * 3) Sin JS y sin soporte: header blanco sólido (legible en cualquier posición).
+ */
+.header--overlay {
+  --glass-bg: rgb(255 255 255 / 0.78);
+  --glass-blur: blur(14px) saturate(180%);
+  --glass-border: rgb(0 0 0 / 0.08);
+  --glass-shadow: 0 1px 12px rgb(0 0 0 / 0.06);
+  background-color: transparent;
+  border-bottom-color: transparent;
+  color: #fff;
+  transition:
+    background-color 0.3s ease,
+    -webkit-backdrop-filter 0.3s ease,
+    backdrop-filter 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    color 0.3s ease;
+}
+.header--overlay .site-logo {
+  filter: brightness(0) invert(1);
+  transition: filter 0.3s ease;
+}
+html:not(.js) .header--overlay {
+  background-color: #fff;
+  border-bottom-color: var(--color-line);
+  color: var(--color-ink);
+}
+html:not(.js) .header--overlay .site-logo,
+.header--overlay[data-solid='true'] .site-logo {
+  filter: none;
+}
+.header--overlay[data-solid='true'] {
+  background-color: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--color-ink);
+}
+
+@supports (animation-timeline: view()) and (timeline-scope: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* El header está fuera del hero: el ancestro común publica la timeline del hero. */
+    html {
+      timeline-scope: --hero;
+    }
+    .hero-timeline {
+      view-timeline-name: --hero;
+      view-timeline-axis: block;
+      /* Sin esto la timeline usa el scroll-padding-top del <html> como inset y arranca "adelantada". */
+      view-timeline-inset: 0;
+    }
+    .header--overlay,
+    .header--overlay .site-logo,
+    .hero-topshade {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 35%;
+    }
+    .header--overlay {
+      animation-name: header-glass, header-ink;
+    }
+    /* Las transiciones tienen prioridad sobre las animaciones en la cascada: fuera. */
+    .header--overlay,
+    .header--overlay .site-logo {
+      transition: none;
+    }
+    .header--overlay .site-logo {
+      animation-name: header-logo;
+    }
+    .hero-topshade {
+      animation-name: fade-out;
+    }
+  }
+}
+@keyframes header-glass {
+  from {
+    background-color: rgb(255 255 255 / 0);
+    -webkit-backdrop-filter: blur(0) saturate(100%);
+    backdrop-filter: blur(0) saturate(100%);
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+  to {
+    background-color: rgb(255 255 255 / 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+    border-bottom-color: rgb(0 0 0 / 0.08); /* línea inferior que aparece con el scroll */
+    box-shadow: 0 1px 12px rgb(0 0 0 / 0.06);
+  }
+}
+/* Texto y logo: blancos hasta el 40 % y oscuros desde el 60 %, para no pasar mucho
+   tiempo en un gris medio ilegible mientras el fondo se va volviendo vidrio. */
+@keyframes header-ink {
+  0%,
+  40% {
+    color: #fff;
+  }
+  60%,
+  100% {
+    color: #171717;
+  }
+}
+@keyframes header-logo {
+  0%,
+  40% {
+    filter: brightness(0) invert(1);
+  }
+  60%,
+  100% {
+    filter: none;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Closing or removing the dialog also restores the previous scrolling behavior. */
+html:has([data-mobile-panel][open]) {
+  overflow: hidden;
+}
+
+/* ---------- View Transitions (ClientRouter) ---------- */
+/* Las instantáneas no se deforman cuando cambian de proporción (tarjeta 4:3 → foto de la ficha). */
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+/* Página: fundido corto */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+/* Foto del tour: morph tarjeta ↔ ficha con el mismo radio en ambos extremos */
+::view-transition-group(*.tour-img) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-radius: 1rem;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Deja sitio para la barra de reserva móvil fija. */
+@media (max-width: 1023px) {
+  body:has(.booking-bar) footer {
+    padding-bottom: 5.5rem;
+  }
+}
+
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}

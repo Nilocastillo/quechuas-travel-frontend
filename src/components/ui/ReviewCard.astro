@@ -1,0 +1,56 @@
+---
+import type { Review } from '../../lib/api';
+import Icon from './Icon.astro';
+import Stars from './Stars.astro';
+
+interface Props {
+  review: Review;
+  /** "tripadvisor": green accents for the home testimonials band. */
+  tone?: 'default' | 'tripadvisor';
+}
+const { review, tone = 'default' } = Astro.props;
+const ta = tone === 'tripadvisor';
+const date = new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric' }).format(review.date);
+---
+
+<figure
+  class:list={[
+    'flex h-full flex-col rounded-xl border bg-white p-5',
+    ta ? 'border-tripadvisor/40 shadow-tripadvisor' : 'border-line',
+  ]}
+>
+  <div class="flex items-center gap-3">
+    <span
+      class:list={[
+        'grid size-10 place-items-center rounded-full font-bold',
+        ta ? 'bg-tripadvisor-soft text-tripadvisor-deep' : 'bg-surface text-ink',
+      ]}
+      aria-hidden="true"
+    >
+      {review.author.charAt(0)}
+    </span>
+    <figcaption class="text-sm leading-tight">
+      <span class="block font-bold text-ink">{review.author}</span>
+      <span class="text-muted">
+        {review.country && `${review.country}, `}
+        {date}
+      </span>
+    </figcaption>
+  </div>
+  <div class="mt-4">
+    <Stars rating={review.rating} class={ta ? 'text-tripadvisor-deep' : undefined} />
+  </div>
+  {review.title && <p class="mt-2 font-bold text-ink">{review.title}</p>}
+  <blockquote class="mt-1 flex-1 text-sm text-body">
+    <p>{review.text}</p>
+  </blockquote>
+  <p class="mt-4 flex items-center gap-1.5 text-xs text-muted">
+    {review.source}
+    {review.verified && (
+      <>
+        <span aria-hidden="true">·</span>
+        <Icon name="badge" size={14} class={ta ? 'text-tripadvisor-deep' : 'text-brand'} /> Verificada
+      </>
+    )}
+  </p>
+</figure>

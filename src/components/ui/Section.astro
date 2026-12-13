@@ -1,0 +1,43 @@
+---
+/**
+ * Page section: the single spacing rule and band tones of the site.
+ *
+ * - tone "plain" (default): white, content in `.wrap`, space above only (pt-14 / md:pt-20).
+ *   Consecutive plain sections are therefore always 56 / 80 px apart.
+ * - tone "soft" | "tripadvisor": full-bleed tinted band with its own padding (py-14 / md:py-20)
+ *   and the same space above it. `flush` drops that space so the band touches the previous one.
+ *
+ * The page's last section owns the space before the footer (pass `class="pb-14 md:pb-20"`).
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Tone = 'plain' | 'soft' | 'tripadvisor';
+
+interface Props extends HTMLAttributes<'section'> {
+  tone?: Tone;
+  /** Band only: no space above, so it touches the section before it. */
+  flush?: boolean;
+  /** Extra classes for the inner `.wrap` container. */
+  wrapClass?: string;
+}
+
+const { tone = 'plain', flush = false, wrapClass, class: className, ...attrs } = Astro.props;
+
+const BAND_BG: Record<Exclude<Tone, 'plain'>, string> = {
+  soft: 'bg-surface-soft',
+  tripadvisor: 'bg-tripadvisor-soft',
+};
+const band = tone !== 'plain';
+---
+
+<section
+  class:list={[
+    band ? [BAND_BG[tone as Exclude<Tone, 'plain'>], 'py-14 md:py-20', !flush && 'mt-14 md:mt-20'] : 'pt-14 md:pt-20',
+    className,
+  ]}
+  {...attrs}
+>
+  <div class:list={['wrap', wrapClass]}>
+    <slot />
+  </div>
+</section>

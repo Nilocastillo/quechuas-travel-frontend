@@ -1,0 +1,37 @@
+---
+/**
+ * Section heading (marketplace line): title on the left, optional "Ver todo" link on the right.
+ * Intro as plain text (`intro`) or rich content (default slot, e.g. BlocksContent).
+ */
+interface Props {
+  title: string;
+  id?: string;
+  intro?: string;
+  href?: string;
+  linkLabel?: string;
+  as?: 'h2' | 'h3';
+}
+const { title, id, intro, href, linkLabel = 'Ver todo', as: H = 'h2' } = Astro.props;
+---
+
+<div class="mb-5 md:mb-6">
+  <div class="flex items-baseline justify-between gap-4">
+    <H id={id} class="section-title min-w-0">
+      {title}
+    </H>
+    {href && (
+      <a
+        href={href}
+        class="shrink-0 text-sm font-bold text-ink underline decoration-1 underline-offset-4 transition-colors hover:text-primary"
+      >
+        {linkLabel}
+      </a>
+    )}
+  </div>
+  {intro && <p class="section-intro mt-1.5">{intro}</p>}
+  {Astro.slots.has('default') && (
+    <div class="section-intro mt-1.5 space-y-3 [&_a]:underline">
+      <slot />
+    </div>
+  )}
+</div>

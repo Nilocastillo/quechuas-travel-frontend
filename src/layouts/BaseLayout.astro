@@ -1,0 +1,138 @@
+---
+import '../styles/global.css';
+import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import { socialImage } from '../lib/social-image';
+import { site } from '../config/site';
+import { travelAgencySchema } from '../lib/schema';
+import { getDestinations } from '../lib/api';
+import JsonLd from '../components/ui/JsonLd.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import WhatsAppFloat from '../components/layout/WhatsAppFloat.astro';
+
+interface Props {
+  /** Título de la página, sin el sufijo de marca. */
+  title: string;
+  description?: string;
+  image?: string;
+  /** Header transparente sobre un hero a sangre (home y destinos). */
+  overlayHeader?: boolean;
+  /** Oculta el botón flotante (p. ej. si la página ya tiene barra de reserva). */
+  hideFloatingWhatsApp?: boolean;
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = site.description,
+  image = site.defaultOgImage,
+  overlayHeader = false,
+  hideFloatingWhatsApp = false,
+  ogType = 'website',
+} = Astro.props;
+
+const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
+const destinations = await getDestinations();
+const preview = await socialImage(image || site.defaultOgImage);
+---
+
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="generator" content={Astro.generator} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={preview} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <Font cssVariable="--font-jakarta" preload />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <ClientRouter />
+    <JsonLd data={travelAgencySchema()} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-white text-body antialiased">
+    <a
+      href="#contenido"
+      class="sr-only z-[100] rounded-full bg-primary px-5 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Saltar al contenido
+    </a>
+    <Header destinations={destinations} overlay={overlayHeader} />
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+    <Footer destinations={destinations} />
+    {!hideFloatingWhatsApp && <WhatsAppFloat />}
+
+    <script>
+      // Revelado progresivo al hacer scroll. Sin JS o con movimiento reducido,
+      // el contenido se ve directamente (ver global.css).
+      function initReveal() {
+        const items = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)');
+        if (!('IntersectionObserver' in window)) {
+          items.forEach((el) => el.classList.add('is-visible'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+        );
+        items.forEach((el) => io.observe(el));
+      }
+      // ClientRouter reemplaza los atributos de <html> al navegar.
+      document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+      document.addEventListener('astro:page-load', initReveal);
+
+      /*
+       * Morph de la foto del tour (tarjeta <-> ficha). La ficha tiene el nombre fijo en su foto
+       * principal; en los listados solo se nombra UNA tarjeta por navegación:
+       *  - ida: la tarjeta pulsada;
+       *  - vuelta: en el documento nuevo, la tarjeta del tour que se estaba viendo.
+       * Así nunca hay nombres duplicados ni decenas de fotos "volando" entre páginas.
+       */
+      const vtName = (slug: string) => `tour-img-${slug}`;
+      const nameCard = (el: Element | null | undefined, slug: string) => {
+        if (el instanceof HTMLElement) {
+          el.style.viewTransitionName = vtName(slug);
+          el.style.setProperty('view-transition-class', 'tour-img');
+        }
+      };
+      document.addEventListener('astro:before-preparation', (e) => {
+        const card = (e.sourceElement as Element | undefined)?.closest?.('article')?.querySelector('[data-tour-img]');
+        const slug = card?.getAttribute('data-tour-img');
+        if (card && slug && !document.querySelector(`[data-vt-slug="${slug}"]`)) nameCard(card, slug);
+      });
+      document.addEventListener('astro:before-swap', (e) => {
+        const slug = document.querySelector('[data-vt-slug]')?.getAttribute('data-vt-slug');
+        if (!slug || e.newDocument.querySelector(`[data-vt-slug="${slug}"]`)) return;
+        nameCard(e.newDocument.querySelector(`[data-tour-img="${slug}"]`), slug);
+      });
+    </script>
+  </body>
+</html>
