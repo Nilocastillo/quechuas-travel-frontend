@@ -1,0 +1,21 @@
+---
+/** Home contact block: fixed heading and intro, then the shared map + form panel. */
+import type { Destination } from '../../lib/api';
+import ContactPanel from '../contact/ContactPanel.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  destinations: Destination[];
+}
+const { destinations } = Astro.props;
+---
+
+<Section tone="soft" aria-labelledby="contacto-title">
+  <SectionHeader
+    id="contacto-title"
+    title="Estamos listos para planear tu próxima aventura en Perú"
+    intro="Organizar un viaje a Perú es más sencillo de lo que imaginas. Si ya sabes qué destinos quieres conocer o necesitas recomendaciones, completa el formulario de nuestra agencia de turismo en Perú y empecemos a diseñar tu experiencia. También puedes ubicarnos en el mapa para visitarnos y conocernos en persona. ¡Tu aventura comienza aquí!"
+  />
+  <ContactPanel destinations={destinations} />
+</Section>

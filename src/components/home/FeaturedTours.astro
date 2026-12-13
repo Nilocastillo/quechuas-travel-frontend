@@ -1,0 +1,27 @@
+---
+import type { TourSummary } from '../../lib/api';
+import TourCard from '../tour/TourCard.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Carousel from '../ui/Carousel.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  title: string;
+  id: string;
+  tours: TourSummary[];
+  href?: string;
+  intro?: string;
+}
+const { title, id, tours, href, intro } = Astro.props;
+---
+
+<Section aria-labelledby={id}>
+  <SectionHeader id={id} title={title} href={href} intro={intro} />
+  <Carousel label={title}>
+    {tours.map((tour) => (
+      <li>
+        <TourCard tour={tour} />
+      </li>
+    ))}
+  </Carousel>
+</Section>

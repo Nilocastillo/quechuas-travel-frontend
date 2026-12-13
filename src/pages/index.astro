@@ -1,16 +1,68 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import DestinationBento from '../components/home/DestinationBento.astro';
+import FeaturedTours from '../components/home/FeaturedTours.astro';
+import WhyUs from '../components/home/WhyUs.astro';
+import Stats from '../components/home/Stats.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import TrustStrip from '../components/home/TrustStrip.astro';
+import ContactSection from '../components/home/ContactSection.astro';
+import FaqSection from '../components/ui/FaqSection.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import {
+  destinationPath,
+  getDestinations,
+  getHome,
+  getHomeDestinations,
+  getLatestReviews,
+  getShowcaseTours,
+} from '../lib/api';
+
+const [home, destinations, homeDestinations, latestReviews] = await Promise.all([
+  getHome(),
+  getDestinations(),
+  getHomeDestinations(),
+  getLatestReviews(),
+]);
+
+// Home carousels come from Strapi (Home > Carrusel de tours): a title and a category.
+// Categories have no page: when every tour shares one destination, the carousel links to it.
+const showcases = (
+  await Promise.all(
+    home.tourShowcases.map(async (showcase, index) => ({
+      id: `showcase-${index + 1}-title`,
+      title: showcase.title,
+      tours: await getShowcaseTours(showcase),
+    })),
+  )
+)
+  .map((showcase) => {
+    const destinationSlugs = new Set(showcase.tours.flatMap((tour) => tour.destinations.map((d) => d.slug)));
+    const [onlyDestination] = destinationSlugs;
+    return {
+      ...showcase,
+      href: destinationSlugs.size === 1 ? destinationPath(onlyDestination) : undefined,
+    };
+  })
+  .filter((showcase) => showcase.tours.length > 0);
+const [firstShowcase, ...otherShowcases] = showcases;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout overlayHeader title={home.seo.title} description={home.seo.description || undefined} image={home.seo.image}>
+  <Hero hero={home.hero} destinations={destinations} />
+  {firstShowcase && <FeaturedTours {...firstShowcase} />}
+  {homeDestinations.length > 0 && (
+    <DestinationBento section={home.destinationsSection} destinations={homeDestinations} />
+  )}
+  {otherShowcases.map((showcase) => (
+    <FeaturedTours {...showcase} />
+  ))}
+  <WhyUs />
+  <Stats />
+  <Testimonials reviews={latestReviews} />
+  <TrustStrip section={home.trustSection} />
+  <ContactSection destinations={destinations} />
+  <FaqSection faqs={home.faqs} />
+  <CtaBand tone="brand" />
+</BaseLayout>

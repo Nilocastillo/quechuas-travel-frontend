@@ -1,0 +1,116 @@
+---
+import { destinationPath, type Destination } from '../../lib/api';
+import { durationBuckets } from '../../lib/format';
+import Icon, { type IconName } from '../ui/Icon.astro';
+
+interface Props {
+  destinations: Destination[];
+}
+const { destinations } = Astro.props;
+
+const selectCls =
+  'absolute inset-0 size-full cursor-pointer appearance-none rounded-[inherit] bg-transparent pt-[22px] pr-10 pl-[3.25rem] text-[15px] text-muted focus:outline-none';
+const segCls =
+  'relative h-[60px] min-w-0 rounded-xl transition-colors hover:bg-surface-soft has-[select:focus-visible]:bg-surface-soft has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-primary sm:flex-1 sm:rounded-full';
+
+const segments: { name: string; label: string; icon: IconName; options: { value: string; label: string }[] }[] = [
+  {
+    name: 'destino',
+    label: 'Destino',
+    icon: 'pin',
+    options: [{ value: '', label: '¿A dónde vas?' }, ...destinations.map((d) => ({ value: d.slug, label: d.name }))],
+  },
+  {
+    name: 'duracion',
+    label: 'Duración',
+    icon: 'clock',
+    options: [
+      { value: '', label: 'Cualquier duración' },
+      ...durationBuckets.map((b) => ({ value: b.value, label: b.label })),
+    ],
+  },
+];
+---
+
+{destinations.length > 0 && (
+  <quick-search>
+    <nav aria-label="Explorar destinos" class="flex flex-wrap justify-center gap-3 rounded-2xl bg-white p-3">
+      {destinations.map((d) => (
+        <a class="p-2 font-bold text-primary underline" href={destinationPath(d.slug)}>
+          {d.name}
+        </a>
+      ))}
+    </nav>
+    <form
+      action={destinationPath(destinations[0].slug)}
+      method="get"
+      role="search"
+      aria-label="Buscar tours"
+      class="flex flex-col gap-1 rounded-2xl bg-white p-2 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.45)] sm:flex-row sm:items-center sm:gap-0 sm:rounded-full"
+    >
+      {segments.map((seg, i) => (
+        <>
+          {i > 0 && <span class="mx-4 h-px shrink-0 bg-line sm:mx-0 sm:h-8 sm:w-px" aria-hidden="true" />}
+          <div class={segCls}>
+            <Icon
+              name={seg.icon}
+              size={22}
+              class="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-primary"
+            />
+            <label
+              for={`qs-${seg.name}`}
+              class="pointer-events-none absolute top-[11px] left-[3.25rem] text-[13px] leading-4 font-bold text-ink"
+            >
+              {seg.label}
+            </label>
+            <select id={`qs-${seg.name}`} name={seg.name} class={selectCls}>
+              {seg.options.map((o) => (
+                <option value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            <Icon
+              name="chevron"
+              size={18}
+              class="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-muted"
+            />
+          </div>
+        </>
+      ))}
+      <button
+        type="submit"
+        class="btn btn-primary mt-1 h-14 w-full gap-2 px-7 text-base sm:mt-0 sm:ml-2 sm:w-auto sm:shrink-0"
+      >
+        <Icon name="search" size={20} />
+        Buscar
+      </button>
+    </form>
+  </quick-search>
+)}
+
+<style>
+  quick-search:not(:defined) form,
+  quick-search:defined nav {
+    display: none;
+  }
+</style>
+
+<script>
+  import { destinationPath } from '../../lib/api/routes';
+  import { navigate } from 'astro:transitions/client';
+
+  class QuickSearch extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form');
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const destination = data.get('destino');
+        const path = destination ? destinationPath(encodeURIComponent(String(destination))) : form.action;
+        const duracion = String(data.get('duracion') || '');
+        const hash = duracion ? `#duracion=${encodeURIComponent(duracion)}` : '';
+        navigate(`${path}${hash}`);
+      });
+    }
+  }
+  if (!customElements.get('quick-search')) customElements.define('quick-search', QuickSearch);
+</script>

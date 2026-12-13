@@ -1,0 +1,73 @@
+---
+/**
+ * Testimonials carousel on a Tripadvisor-green band. Heading defaults to the home copy; destination
+ * pages pass their own `title` / `intro` (Strapi blocks) and an optional WhatsApp `cta`.
+ * Reviews come from Strapi, latest published first (up to 10).
+ * The summary averages the reviews shown on this page (it is not Tripadvisor's own score).
+ */
+import type { Blocks, Review } from '../../lib/api';
+import BlocksContent from '../ui/BlocksContent.astro';
+import Icon from '../ui/Icon.astro';
+import Carousel from '../ui/Carousel.astro';
+import ReviewCard from '../ui/ReviewCard.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Stars from '../ui/Stars.astro';
+
+interface Props {
+  reviews: Review[];
+  title?: string | null;
+  intro?: Blocks | null;
+  cta?: { href: string; label: string };
+}
+const { reviews, intro, cta } = Astro.props;
+const title = Astro.props.title || 'Lo que dicen los viajeros sobre nuestra agencia de turismo en Perú';
+const average = reviews.length ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
+const averageLabel = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+  average,
+);
+---
+
+{reviews.length > 0 && (
+  <Section tone="tripadvisor" aria-labelledby="opiniones-title">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+      <div class="max-w-3xl">
+        <SectionHeader id="opiniones-title" title={title}>
+          {intro?.length ? (
+            <BlocksContent blocks={intro} class="space-y-3" />
+          ) : (
+            <p>
+              Cada viaje es diferente, pero los comentarios de nuestros viajeros tienen algo en común: una experiencia
+              bien organizada, atención cercana y un servicio que genera confianza antes, durante y después del
+              recorrido. Como agencia de turismo en Perú y operadores turísticos en Cusco, valoramos cada opinión porque
+              refleja nuestro compromiso por seguir ofreciendo viajes claros, responsables y bien planificados.
+            </p>
+          )}
+        </SectionHeader>
+      </div>
+      <div class="flex shrink-0 items-center gap-4 rounded-2xl bg-white px-5 py-4 shadow-tripadvisor">
+        <span class="text-4xl leading-none font-extrabold tracking-tight text-tripadvisor-deep">{averageLabel}</span>
+        <span class="text-sm leading-snug text-body">
+          <Stars rating={average} size={18} class="text-tripadvisor-deep" />
+          <span class="mt-1 block">
+            Promedio de {reviews.length} {reviews.length === 1 ? 'opinión' : 'opiniones'}
+          </span>
+        </span>
+      </div>
+    </div>
+    <div class="mt-8">
+      <Carousel label={title}>
+        {reviews.map((review) => (
+          <li>
+            <ReviewCard review={review} tone="tripadvisor" />
+          </li>
+        ))}
+      </Carousel>
+    </div>
+    {cta && (
+      <a href={cta.href} target="_blank" rel="noopener" class="btn btn-primary mt-8 !min-h-12 gap-2 px-6">
+        <Icon name="whatsapp" size={20} /> {cta.label}
+      </a>
+    )}
+  </Section>
+)}

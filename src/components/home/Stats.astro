@@ -1,0 +1,99 @@
+---
+/**
+ * Brand figures on photo tiles: each number sits on a photo that backs it up
+ * (the guide team for years, travellers for people served, Machu Picchu for tours).
+ * Photos come from site.images.stats, in the same order as site.stats.
+ * Optional `title`/`intro` turn it into a standalone section (destination pages); without them it
+ * sits right under "Por qué reservar con nosotros" on the home.
+ */
+import { Image } from 'astro:assets';
+import { site } from '../../config/site';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  title?: string;
+  intro?: string;
+}
+const { title, intro } = Astro.props;
+
+const nf = new Intl.NumberFormat('es-PE');
+const photos = site.images.stats;
+---
+
+<Section
+  class={title ? undefined : '!pt-10 md:!pt-12'}
+  aria-labelledby={title ? 'cifras-title' : undefined}
+  aria-label={title ? undefined : 'Quechuas Travel en cifras'}
+>
+  {title && <SectionHeader id="cifras-title" title={title} intro={intro} />}
+  <dl class="grid gap-4 sm:grid-cols-3">
+    {site.stats.map((s, i) => (
+      <div class="group/stat relative isolate flex min-h-44 flex-col-reverse justify-start overflow-hidden rounded-2xl bg-ink p-5 text-white md:min-h-56 md:p-6">
+        <dt class="mt-1 text-sm font-medium text-white md:text-base">
+          <Image
+            src={photos[i].src}
+            alt=""
+            width={720}
+            height={540}
+            widths={[400, 720]}
+            sizes="(min-width: 640px) 33vw, 100vw"
+            fit="cover"
+            loading="lazy"
+            class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 ease-(--ease-smooth) group-hover/stat:scale-105"
+          />
+          <span
+            class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0.05)_20%,rgb(0_0_0/0.72)_100%)]"
+            aria-hidden="true"
+          />
+          {s.label}
+        </dt>
+        <dd class="text-4xl leading-none font-extrabold tracking-tight text-white md:text-5xl">
+          {/* El HTML lleva SIEMPRE el valor final: sin JS nunca se muestra 0. */}
+          <count-up data-to={s.value} data-prefix={s.prefix} data-suffix={s.suffix}>
+            {s.prefix}
+            {nf.format(s.value)}
+            {s.suffix}
+          </count-up>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</Section>
+
+<script>
+  /** Anima de 0 al valor final al entrar en pantalla; mientras tanto conserva el valor del servidor. */
+  class CountUp extends HTMLElement {
+    #io?: IntersectionObserver;
+    connectedCallback() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const to = Number(this.dataset.to);
+      if (!Number.isFinite(to)) return;
+      const prefix = this.dataset.prefix ?? '';
+      const suffix = this.dataset.suffix ?? '';
+      const nf = new Intl.NumberFormat('es-PE');
+      const render = (n: number) => (this.textContent = `${prefix}${nf.format(n)}${suffix}`);
+
+      this.#io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) return;
+          this.#io?.disconnect();
+          const duration = 1200;
+          const start = performance.now();
+          const tick = (now: number) => {
+            const t = Math.min(1, (now - start) / duration);
+            render(Math.round(to * (1 - Math.pow(1 - t, 3))));
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        },
+        { threshold: 0.6 },
+      );
+      this.#io.observe(this);
+    }
+    disconnectedCallback() {
+      this.#io?.disconnect();
+    }
+  }
+  if (!customElements.get('count-up')) customElements.define('count-up', CountUp);
+</script>

@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '../../config/site';
+import type { SectionIntro } from '../../lib/api';
+import BlocksContent from '../ui/BlocksContent.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  /** Title and description from Strapi (Home > trustSection). Licenses still come from site config. */
+  section: SectionIntro;
+}
+const { section } = Astro.props;
+---
+
+<Section aria-labelledby="licencias-title">
+  <h2 id="licencias-title" class="section-title">
+    {section.title}
+  </h2>
+  <BlocksContent blocks={section.description} class="section-intro mt-1.5 space-y-3 [&_a]:underline" />
+  <p class="mt-2 text-sm text-muted">
+    {site.legal.businessName}, RUC {site.legal.ruc}
+  </p>
+  <ul class="mt-6 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 md:grid-cols-4 md:gap-4">
+    {site.licenses.map((l) => (
+      <li class="group/lic flex items-center gap-4 rounded-2xl bg-surface-soft px-4 py-3.5">
+        <Image
+          src={l.logo}
+          alt=""
+          width={128}
+          height={128}
+          widths={[64, 128]}
+          sizes="64px"
+          class="size-16 shrink-0 object-contain grayscale transition-[filter] duration-300 group-hover/lic:grayscale-0"
+        />
+        <span class="min-w-0 text-sm leading-snug">
+          <span class="block font-bold text-ink">{l.name}</span>
+          <span class="mt-0.5 block text-[13px] text-muted">{l.detail}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</Section>

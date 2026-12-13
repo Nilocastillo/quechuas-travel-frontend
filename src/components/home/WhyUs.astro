@@ -1,0 +1,36 @@
+---
+import { site } from '../../config/site';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import Section from '../ui/Section.astro';
+
+const years = site.stats[0];
+const features: { icon: IconName; title: string; text: string }[] = [
+  { icon: 'guide', title: 'Guías expertos y bilingües', text: 'Guías oficiales cusqueños en español e inglés.' },
+  { icon: 'message', title: 'Atención por WhatsApp', text: 'Te respondemos antes y durante todo el viaje.' },
+  { icon: 'shield', title: 'Operador con licencia', text: `Agencia registrada, RUC ${site.legal.ruc}.` },
+  {
+    icon: 'award',
+    title: `${years.prefix}${years.value} ${years.label}`,
+    text: 'Organizando viajes por Perú desde Cusco.',
+  },
+];
+---
+
+<Section aria-labelledby="por-que-title">
+  <h2 id="por-que-title" class="section-title">
+    Por qué reservar con nosotros
+  </h2>
+  <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {features.map((f) => (
+      <li class="flex gap-4 rounded-2xl border border-line bg-white p-5 shadow-raised transition-[border-color,box-shadow] duration-300 hover:border-primary/40 hover:shadow-raised-hover lg:flex-col lg:gap-4 lg:p-6">
+        <span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-soft text-primary">
+          <Icon name={f.icon} size={24} />
+        </span>
+        <div>
+          <h3 class="text-base font-bold">{f.title}</h3>
+          <p class="mt-0.5 text-sm text-body">{f.text}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Section>

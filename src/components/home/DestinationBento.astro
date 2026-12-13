@@ -1,0 +1,172 @@
+---
+/**
+ * Destinos en mosaico "bento", en el orden de Strapi. El primero es la pieza grande;
+ * la grilla se arma por posición (d1…d6), así funciona con cualquier destino.
+ * Del séptimo en adelante los tiles se acomodan solos al final.
+ * Efecto: revelado por tile ligado al scroll (CSS scroll-driven animations), solo si el
+ * navegador lo soporta y el usuario no pide movimiento reducido; si no, los tiles se ven tal cual.
+ *
+ * Destinos sin tours: chip "Próximamente" y CTA "Consultar"; el tile lleva al listado,
+ * cuyo estado vacío ofrece el contacto por WhatsApp (un solo destino de enlace por tile).
+ */
+import { Image } from 'astro:assets';
+import { destinationPath, type HomeDestination, type SectionIntro } from '../../lib/api';
+import BlocksContent from '../ui/BlocksContent.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  /** Title and description from Strapi (Home > Sección destinos). */
+  section: SectionIntro;
+  /** Destinations and tour counts from Strapi. */
+  destinations: HomeDestination[];
+}
+const AREAS = 6;
+const { section, destinations } = Astro.props;
+---
+
+<Section aria-labelledby="destinos-title">
+  <SectionHeader id="destinos-title" title={section.title}>
+    {section.description?.length ? <BlocksContent blocks={section.description} class="space-y-3" /> : null}
+  </SectionHeader>
+
+  <ul class="bento">
+    {destinations.map((d, i) => {
+      const count = d.tourCount;
+      const soon = count === 0;
+      const hero = i === 0;
+      return (
+        <li class:list={['bento-tile', hero && 'is-hero']} style={`${i < AREAS ? `--area:d${i + 1};` : ''}--i:${i}`}>
+          <a
+            href={destinationPath(d.slug)}
+            class="group/tile relative isolate flex size-full flex-col justify-end overflow-hidden rounded-2xl bg-ink p-4 text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand focus-visible:ring-offset-2 md:p-5"
+          >
+            <Image
+              src={d.cover.src}
+              alt=""
+              width={hero ? 1200 : 720}
+              height={hero ? 900 : 720}
+              widths={hero ? [640, 960, 1200] : [360, 540, 720]}
+              sizes={hero ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, 50vw'}
+              fit="cover"
+              class="absolute inset-0 -z-20 size-full object-cover transition-transform duration-700 ease-(--ease-smooth) group-hover/tile:scale-105"
+            />
+            <span
+              class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0)_35%,rgb(0_0_0/0.75)_100%)]"
+              aria-hidden="true"
+            />
+            {soon ? (
+              <span class="mb-2 w-fit rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-bold backdrop-blur-sm">
+                Próximamente
+              </span>
+            ) : (
+              <span class="mb-2 w-fit rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-ink">
+                {count} tours
+              </span>
+            )}
+            <span
+              class:list={[
+                'leading-none font-extrabold tracking-tight',
+                hero ? 'text-3xl md:text-[2.5rem]' : 'text-xl md:text-2xl',
+              ]}
+            >
+              {d.name}
+            </span>
+            <span
+              class:list={[
+                'mt-1.5 line-clamp-1 text-sm text-white/90',
+                !hero && 'max-sm:hidden',
+                hero && 'md:text-base',
+              ]}
+            >
+              {d.tagline}
+            </span>
+            <span
+              class:list={[
+                'mt-3 w-fit items-center rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-ink transition-colors group-hover/tile:bg-white',
+                hero ? 'inline-flex' : 'hidden sm:inline-flex',
+              ]}
+            >
+              {soon ? 'Consultar →' : 'Ver tours →'}
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</Section>
+
+<style>
+  /* Móvil: el primer destino a lo ancho y el resto en 2 columnas */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .bento-tile {
+    aspect-ratio: 4 / 5;
+    min-width: 0;
+  }
+  .bento-tile.is-hero {
+    grid-column: span 2;
+    aspect-ratio: auto;
+    height: 260px;
+  }
+  /* Si sobra un tile en la última fila, ocupa todo el ancho */
+  .bento-tile:not(.is-hero):last-child:nth-child(even) {
+    grid-column: span 2;
+    aspect-ratio: 2 / 1;
+  }
+
+  /* Tablet: áreas por posición, el cuarto destino ocupa dos filas */
+  @media (min-width: 640px) {
+    .bento {
+      gap: 16px;
+      grid-template-areas:
+        'd1 d1'
+        'd2 d4'
+        'd3 d4'
+        'd5 d6';
+      grid-template-rows: 320px repeat(3, 200px);
+      grid-auto-rows: 200px;
+    }
+    .bento-tile,
+    .bento-tile.is-hero,
+    .bento-tile:not(.is-hero):last-child:nth-child(even) {
+      grid-column: auto;
+      grid-area: var(--area, auto);
+      aspect-ratio: auto;
+      height: auto;
+    }
+  }
+
+  /* Escritorio: 4 columnas */
+  @media (min-width: 1024px) {
+    .bento {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-areas:
+        'd1 d1 d2 d4'
+        'd1 d1 d3 d4'
+        'd5 d5 d6 d6';
+      grid-template-rows: repeat(3, clamp(180px, 16vw, 240px));
+      grid-auto-rows: clamp(180px, 16vw, 240px);
+    }
+  }
+
+  /* Revelado ligado al scroll (mejora progresiva) */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .bento-tile {
+        animation: bento-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--i) * 3%) cover calc(25% + var(--i) * 3%);
+      }
+      @keyframes bento-reveal {
+        from {
+          opacity: 0;
+          transform: translateY(24px) scale(0.96);
+        }
+      }
+    }
+  }
+</style>

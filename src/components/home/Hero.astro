@@ -1,0 +1,124 @@
+---
+import { Image } from 'astro:assets';
+import type { Destination, HomeHero } from '../../lib/api';
+import BlocksContent from '../ui/BlocksContent.astro';
+import QuickSearch from './QuickSearch.astro';
+
+interface Props {
+  /** Title, subtitle, content and image come from Strapi; the search is front-only. */
+  hero: HomeHero;
+  destinations: Destination[];
+}
+const { hero, destinations } = Astro.props;
+---
+
+<!--
+  Marketplace hero (GetYourGuide line): full-bleed photo under the transparent header,
+  centered headline and a wide centered search bar on the photo.
+  Entrance (CSS only, no JS): the photo settles from a slow zoom while headline, subtitle and
+  search rise in sequence out of a soft blur. Vignette and film grain give the photo depth.
+  Everything is static with prefers-reduced-motion.
+-->
+<section
+  class="hero-timeline relative isolate -mt-(--header-h) flex hero-height flex-col justify-center overflow-hidden bg-ink"
+  aria-labelledby="hero-title"
+>
+  <div class="absolute inset-0 -z-20 overflow-hidden">
+    <Image
+      src={hero.image.src}
+      widths={[480, 768, 1024, 1440, 1920]}
+      sizes="100vw"
+      alt={hero.image.alt}
+      width={hero.image.width}
+      height={hero.image.height}
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+      class="hero-photo size-full object-cover object-[60%_70%] md:object-[50%_50%]"
+    />
+  </div>
+  <!-- Veil: a little deeper behind the headline and search. -->
+  <div
+    class="absolute inset-0 -z-10 bg-[radial-gradient(70%_60%_at_50%_58%,rgb(0_0_0/0.56),rgb(0_0_0/0.33)_100%)]"
+    aria-hidden="true"
+  ></div>
+  <!-- Vignette: darkens the edges so the eye lands on the center. -->
+  <div
+    class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_75%_70%_at_50%_50%,transparent_55%,rgb(0_0_0/0.45)_100%)]"
+    aria-hidden="true"
+  ></div>
+  <!-- Top: keeps the transparent header readable; fades out with scroll together with the header. -->
+  <div
+    class="hero-topshade absolute inset-x-0 top-0 -z-10 h-[140px] bg-[linear-gradient(180deg,rgb(0_0_0/0.35),rgb(0_0_0/0))]"
+    aria-hidden="true"
+  ></div>
+  <!-- Film grain -->
+  <svg class="pointer-events-none absolute inset-0 -z-10 size-full opacity-[0.07] mix-blend-overlay" aria-hidden="true">
+    <filter id="hero-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"></feTurbulence>
+      <feColorMatrix type="saturate" values="0"></feColorMatrix>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#hero-grain)"></rect>
+  </svg>
+
+  <div class="wrap flex flex-col items-center pt-[calc(var(--header-h)+2.5rem)] pb-14 text-center md:pb-16">
+    <h1
+      id="hero-title"
+      class="hero-rise max-w-4xl text-[2.5rem] leading-[1.05] tracking-[-0.03em] text-white sm:text-5xl md:text-[4.25rem]"
+      style="--rise-delay: 0.15s"
+    >
+      {hero.title}
+    </h1>
+    {hero.subtitle && (
+      <p
+        class="hero-rise mt-3 text-xl font-semibold tracking-[-0.01em] text-white md:mt-4 md:text-2xl"
+        style="--rise-delay: 0.27s"
+      >
+        {hero.subtitle}
+      </p>
+    )}
+    {hero.content?.length ? (
+      <div
+        class="hero-rise mt-4 max-w-2xl text-base leading-relaxed font-medium text-white md:mt-5 md:text-lg"
+        style="--rise-delay: 0.39s"
+      >
+        <BlocksContent blocks={hero.content} class="space-y-3 [&_a]:underline" />
+      </div>
+    ) : null}
+
+    <div class="hero-rise mt-8 w-full max-w-[820px] text-left md:mt-10" style="--rise-delay: 0.51s">
+      <QuickSearch destinations={destinations} />
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-photo {
+      animation: hero-settle 2.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .hero-rise {
+      animation: hero-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--rise-delay, 0s) both;
+    }
+  }
+  @keyframes hero-settle {
+    from {
+      transform: scale(1.1);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(26px);
+      filter: blur(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+</style>
