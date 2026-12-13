@@ -1,0 +1,259 @@
+---
+/**
+ * Listado filtrable de tours.
+ *
+ * Isla = custom element nativo (tour-explorer), sin framework:
+ *  - Las tarjetas se renderizan en el servidor (SEO + funciona sin JS: se ven todas).
+ *  - El JS solo muestra/oculta y reordena nodos existentes: ~2 KB, cero runtime.
+ *  - Un framework (Preact) obligaría a serializar los tours como props e hidratar
+ *    el grid entero para algo que es puro filtrado de DOM.
+ */
+import type { TourSummary } from '../../lib/api';
+import { durationBucket, durationBuckets } from '../../lib/format';
+import TourCard from './TourCard.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  tours: TourSummary[];
+}
+const { tours } = Astro.props;
+
+const prices = tours.map((t) => t.priceFrom).filter((p): p is number => p != null);
+const priceMin = prices.length ? Math.floor(Math.min(...prices) / 10) * 10 : 0;
+const priceMax = prices.length ? Math.ceil(Math.max(...prices) / 10) * 10 : 0;
+const showPrice = prices.length > 1 && priceMax > priceMin;
+const presentBuckets = new Set(tours.map((t) => durationBucket(t.durationDays)));
+const buckets = durationBuckets.filter((b) => presentBuckets.has(b.value));
+---
+
+<tour-explorer class="block" data-price-max={priceMax}>
+  <div class="flex flex-col gap-4 border-b border-line pb-4 lg:flex-row lg:items-center lg:justify-between">
+    <p class="text-sm font-bold text-ink" aria-live="polite" data-count>
+      {tours.length} actividades
+    </p>
+
+    <form hidden class="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center" aria-label="Filtrar tours" data-form>
+      <fieldset class="min-w-0">
+        <legend class="sr-only">Duración</legend>
+        <div class="scrollbar-none flex gap-2 overflow-x-auto lg:overflow-visible">
+          <label class="chip">
+            <input type="radio" name="duracion" value="" checked class="sr-only" />
+            Todas
+          </label>
+          {buckets.map((b) => (
+            <label class="chip">
+              <input type="radio" name="duracion" value={b.value} class="sr-only" />
+              {b.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="flex min-w-0 items-center gap-2">
+        {showPrice && (
+          <details class="relative" data-price-popover>
+            <summary class="chip" data-price-chip>
+              <span data-price-output>Precio</span>
+              <Icon name="chevron" size={16} />
+            </summary>
+            <div class="absolute top-full left-0 z-20 mt-2 w-72 rounded-xl border border-line bg-white p-4 shadow-float">
+              <label for="precio-max" class="flex justify-between gap-2 text-sm font-bold text-ink">
+                <span>Precio máximo</span>
+                <output for="precio-max" data-price-value class="text-primary">
+                  Cualquiera
+                </output>
+              </label>
+              <input
+                id="precio-max"
+                type="range"
+                name="precio"
+                min={priceMin}
+                max={priceMax}
+                step="10"
+                value={priceMax}
+                class="mt-3 w-full accent-primary"
+              />
+              <div class="mt-1 flex justify-between text-xs text-muted">
+                <span>{`$${priceMin}`}</span>
+                <span>{`$${priceMax}`}</span>
+              </div>
+            </div>
+          </details>
+        )}
+
+        <label class="flex min-w-0 flex-1 items-center gap-2 text-sm lg:ml-2 lg:flex-none">
+          <span class="sr-only lg:not-sr-only lg:shrink-0 lg:text-muted">Ordenar por</span>
+          <select id="orden" name="orden" class="chip w-full min-w-0 font-bold lg:w-auto">
+            <option value="">Recomendados</option>
+            <option value="precio-asc">Precio: menor a mayor</option>
+            <option value="precio-desc">Precio: mayor a menor</option>
+            <option value="duracion">Duración: más corto primero</option>
+          </select>
+        </label>
+      </div>
+    </form>
+  </div>
+
+  <ul class="mt-6 grid gap-6 sm:grid-cols-2 sm:gap-x-4 lg:grid-cols-3 xl:grid-cols-4" data-list>
+    {tours.map((tour, i) => (
+      <li
+        data-index={i}
+        data-days={tour.durationDays}
+        data-bucket={durationBucket(tour.durationDays)}
+        data-price={tour.priceFrom ?? ''}
+      >
+        <TourCard tour={tour} headingLevel="h2" eager={i < 4} />
+      </li>
+    ))}
+  </ul>
+
+  <div hidden data-empty class="mt-6 rounded-xl border border-line p-10 text-center">
+    <p class="text-lg font-bold text-ink">Ningún tour coincide con estos filtros</p>
+    <p class="mt-1 text-muted">Prueba con otra duración o sube el precio máximo.</p>
+    <button type="button" class="btn btn-dark mt-5" data-reset>
+      Quitar filtros
+    </button>
+  </div>
+</tour-explorer>
+
+<script>
+  type Sort = '' | 'precio-asc' | 'precio-desc' | 'duracion';
+
+  class TourExplorer extends HTMLElement {
+    #ac?: AbortController;
+
+    connectedCallback() {
+      this.#ac = new AbortController();
+      const { signal } = this.#ac;
+      const form = this.querySelector<HTMLFormElement>('[data-form]');
+      const list = this.querySelector<HTMLUListElement>('[data-list]');
+      if (!form || !list) return;
+
+      const items = [...list.querySelectorAll<HTMLLIElement>(':scope > li')];
+      if (items.length < 2) return; // nada que filtrar
+      form.hidden = false;
+
+      const priceMax = Number(this.dataset.priceMax);
+      const countEl = this.querySelector<HTMLElement>('[data-count]')!;
+      const emptyEl = this.querySelector<HTMLElement>('[data-empty]')!;
+      const output = this.querySelector<HTMLOutputElement>('[data-price-value]');
+      const priceChipLabel = this.querySelector<HTMLElement>('[data-price-output]');
+      const priceChip = this.querySelector<HTMLElement>('[data-price-chip]');
+      const popover = this.querySelector<HTMLDetailsElement>('[data-price-popover]');
+      // Cierra el popover de precio al hacer click fuera o con Escape.
+      if (popover) {
+        document.addEventListener(
+          'click',
+          (e) => {
+            if (popover.open && !popover.contains(e.target as Node)) popover.open = false;
+          },
+          { signal },
+        );
+        popover.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Escape') {
+              popover.open = false;
+              priceChip?.focus();
+            }
+          },
+          { signal },
+        );
+      }
+      const range = form.elements.namedItem('precio') as HTMLInputElement | null;
+      const sortSelect = form.elements.namedItem('orden') as HTMLSelectElement;
+
+      /*
+       * El estado de los filtros vive en el HASH (#duracion=2-3&precio=500&orden=precio-asc),
+       * no en la query: el hash no llega al servidor, no se indexa ni crea URLs duplicadas,
+       * y sigue siendo compartible.
+       */
+      const readHash = () => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const radio = form.querySelector<HTMLInputElement>(
+          `input[name="duracion"][value="${CSS.escape(params.get('duracion') ?? '')}"]`,
+        );
+        if (radio) radio.checked = true;
+        if (range) range.value = params.get('precio') ?? String(priceMax);
+        sortSelect.value = params.get('orden') ?? '';
+      };
+      readHash();
+
+      const price = (li: HTMLLIElement) => (li.dataset.price ? Number(li.dataset.price) : null);
+
+      const apply = () => {
+        const data = new FormData(form);
+        const bucket = String(data.get('duracion') ?? '');
+        const max = range ? Number(range.value) : Infinity;
+        const anyPrice = !range || max >= priceMax;
+        const sort = String(data.get('orden') ?? '') as Sort;
+
+        if (output) output.textContent = anyPrice ? 'Cualquiera' : `$${max} USD`;
+        if (priceChipLabel) priceChipLabel.textContent = anyPrice ? 'Precio' : `Hasta $${max}`;
+        priceChip?.setAttribute('aria-pressed', String(!anyPrice));
+
+        const visible = items.filter((li) => {
+          if (bucket && li.dataset.bucket !== bucket) return false;
+          const p = price(li);
+          if (!anyPrice && (p == null || p > max)) return false;
+          return true;
+        });
+
+        const byIndex = (a: HTMLLIElement, b: HTMLLIElement) => Number(a.dataset.index) - Number(b.dataset.index);
+        const nullLast = (a: number | null, b: number | null, dir: 1 | -1) =>
+          a == null ? 1 : b == null ? -1 : (a - b) * dir;
+        const sorters: Record<Sort, (a: HTMLLIElement, b: HTMLLIElement) => number> = {
+          '': byIndex,
+          'precio-asc': (a, b) => nullLast(price(a), price(b), 1) || byIndex(a, b),
+          'precio-desc': (a, b) => nullLast(price(a), price(b), -1) || byIndex(a, b),
+          duracion: (a, b) => Number(a.dataset.days) - Number(b.dataset.days) || byIndex(a, b),
+        };
+
+        const ordered = [...items].sort(sorters[sort] ?? byIndex);
+        list.append(...ordered); // reordena nodos existentes, no los recrea
+        for (const li of items) li.hidden = !visible.includes(li);
+
+        emptyEl.hidden = visible.length > 0;
+        countEl.textContent =
+          visible.length === items.length
+            ? `${items.length} actividades`
+            : `${visible.length} de ${items.length} actividades`;
+
+        // Sincroniza el hash sin crear entradas de historial (replaceState no dispara hashchange).
+        const next = new URLSearchParams();
+        if (bucket) next.set('duracion', bucket);
+        if (!anyPrice) next.set('precio', String(max));
+        if (sort) next.set('orden', sort);
+        const hash = next.toString();
+        const url = location.pathname + (hash ? `#${hash}` : '');
+        if (url !== location.pathname + location.hash) history.replaceState(history.state, '', url);
+      };
+
+      form.addEventListener('input', apply, { signal });
+      // Enlace compartido o edición manual del hash con la página abierta.
+      window.addEventListener(
+        'hashchange',
+        () => {
+          readHash();
+          apply();
+        },
+        { signal },
+      );
+      form.addEventListener('submit', (e) => e.preventDefault(), { signal });
+      this.querySelector('[data-reset]')?.addEventListener(
+        'click',
+        () => {
+          form.reset();
+          apply();
+        },
+        { signal },
+      );
+      apply();
+    }
+
+    disconnectedCallback() {
+      this.#ac?.abort();
+    }
+  }
+  if (!customElements.get('tour-explorer')) customElements.define('tour-explorer', TourExplorer);
+</script>

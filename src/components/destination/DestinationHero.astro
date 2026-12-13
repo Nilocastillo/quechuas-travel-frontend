@@ -1,0 +1,35 @@
+---
+/**
+ * Destination listing hero: PageHero on the destination's hero photo with the title, subtitle
+ * (tagline) and rich content from Strapi, plus a fixed "Reserva ahora" WhatsApp button.
+ */
+import { site } from '../../config/site';
+import type { DestinationPage } from '../../lib/api';
+import { whatsappLink } from '../../lib/whatsapp';
+import BlocksContent from '../ui/BlocksContent.astro';
+import Icon from '../ui/Icon.astro';
+import PageHero from '../ui/PageHero.astro';
+
+interface Props {
+  destination: DestinationPage;
+}
+const { destination: d } = Astro.props;
+---
+
+<PageHero id="destination-title" title={d.title} image={d.heroImage.src} alt={d.heroImage.alt}>
+  <p class="mt-2 text-lg font-semibold text-white [text-shadow:0_1px_10px_rgb(0_0_0/0.4)] md:text-2xl">{d.tagline}</p>
+  {d.description?.length ? (
+    <BlocksContent
+      blocks={d.description}
+      class="mt-3 max-w-2xl space-y-3 text-[15px] text-white/90 [text-shadow:0_1px_10px_rgb(0_0_0/0.4)] md:text-lg"
+    />
+  ) : null}
+  <a
+    href={whatsappLink(`¡Hola ${site.name}! Quiero reservar un tour en ${d.name}.`)}
+    target="_blank"
+    rel="noopener"
+    class="btn mt-6 !min-h-12 gap-2 bg-white px-6 text-ink hover:bg-brand-soft"
+  >
+    <Icon name="whatsapp" size={20} class="text-whatsapp" /> Reserva ahora
+  </a>
+</PageHero>

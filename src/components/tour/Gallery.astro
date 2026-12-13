@@ -1,0 +1,133 @@
+---
+import { Image } from 'astro:assets';
+import type { StrapiImage } from '../../lib/api';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  images: StrapiImage[];
+  title: string;
+  /** Slug del tour: la foto principal comparte view-transition-name con la tarjeta. */
+  slug: string;
+}
+const { images, title, slug } = Astro.props;
+const shown = images.slice(0, 5);
+const n = shown.length;
+
+// Mosaico tipo marketplace: 1 grande + hasta 4 pequeñas.
+const grid = n >= 4 ? 'md:grid-cols-4' : n === 3 ? 'md:grid-cols-3' : n === 2 ? 'md:grid-cols-2' : 'md:grid-cols-1';
+const cell = (i: number) => {
+  if (i === 0) return n >= 3 ? 'md:col-span-2 md:row-span-2' : 'md:row-span-2';
+  // Four photos: one wide tile on top of two small ones, so the 4x2 grid has no holes.
+  if (n === 2) return 'md:row-span-2';
+  if (n === 4 && i === 1) return 'md:col-span-2';
+  return '';
+};
+---
+
+<photo-gallery class="relative block" data-vt-slug={slug}>
+  <div class:list={['grid gap-2 overflow-hidden rounded-2xl md:h-[min(56vh,460px)] md:grid-rows-2', grid]}>
+    {shown.map((img, i) => (
+      <button
+        type="button"
+        disabled
+        class:list={[
+          'group/ph relative overflow-hidden bg-surface',
+          i > 0 && 'max-md:hidden',
+          i === 0 && 'max-md:aspect-[4/3]',
+          cell(i),
+        ]}
+        data-open={i}
+        style={i === 0 ? `view-transition-name: tour-img-${slug}; view-transition-class: tour-img` : undefined}
+      >
+        <Image
+          src={img.src}
+          alt={img.alt}
+          width={i === 0 ? 1000 : 600}
+          height={i === 0 ? 800 : 480}
+          widths={i === 0 ? [600, 1000] : [300, 600]}
+          sizes={i === 0 ? '(min-width: 768px) 50vw, 100vw' : '25vw'}
+          fit="cover"
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
+          class="size-full object-cover transition-[filter] duration-300 group-hover/ph:brightness-90"
+        />
+        <span class="sr-only">Ampliar foto {i + 1}</span>
+      </button>
+    ))}
+  </div>
+
+  <button
+    type="button"
+    class="btn btn-outline absolute right-3 bottom-3 !min-h-9 border-ink/20 px-3.5 text-sm shadow-card"
+    data-open="0"
+    hidden
+  >
+    <Icon name="images" size={18} /> Ver fotos ({images.length})
+  </button>
+
+  <dialog
+    class="m-0 h-dvh max-h-none w-screen max-w-none bg-black/95 p-0 text-white backdrop:bg-black/80"
+    aria-label={`Fotos de ${title}`}
+  >
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between px-4 py-3">
+        <p class="text-sm" aria-live="polite" data-counter></p>
+        <button type="button" class="grid size-11 place-items-center rounded-full hover:bg-white/10" data-close>
+          <Icon name="x" size={24} />
+          <span class="sr-only">Cerrar</span>
+        </button>
+      </div>
+      <ul
+        class="carousel-track flex-1 !gap-0 !p-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+        data-track
+        aria-label={`Galería de ${title}`}
+      >
+        {images.map((img) => (
+          <li class="!w-full grid place-items-center px-4 pb-6">
+            <Image
+              src={img.src}
+              alt={img.alt}
+              width={img.width || 1280}
+              height={img.height || 960}
+              widths={[800, 1280]}
+              sizes="100vw"
+              loading="lazy"
+              class="max-h-[80vh] w-auto max-w-full rounded-lg object-contain"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </dialog>
+</photo-gallery>
+
+<script>
+  /** Visor de fotos con <dialog> nativo (foco y Escape gestionados por el navegador). */
+  class PhotoGallery extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector('dialog')!;
+      const track = this.querySelector<HTMLElement>('[data-track]')!;
+      const counter = this.querySelector<HTMLElement>('[data-counter]')!;
+      // The native overflow track needs a keyboard focus stop while its dialog is open.
+      track.tabIndex = 0;
+      const total = track.children.length;
+      const update = () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        counter.textContent = `${i + 1} / ${total}`;
+      };
+      track.addEventListener('scroll', update, { passive: true });
+      this.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
+        btn.disabled = false;
+        btn.hidden = false;
+        btn.addEventListener('click', () => {
+          dialog.showModal();
+          track.scrollTo({ left: track.clientWidth * Number(btn.dataset.open), behavior: 'instant' });
+          track.focus({ preventScroll: true });
+          update();
+        });
+      });
+      this.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    }
+  }
+  if (!customElements.get('photo-gallery')) customElements.define('photo-gallery', PhotoGallery);
+</script>

@@ -1,0 +1,46 @@
+---
+import type { Blocks } from '../../lib/api';
+import BlocksContent from '../ui/BlocksContent.astro';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  includes: Blocks;
+  excludes: Blocks;
+}
+const { includes, excludes } = Astro.props;
+const sections = [
+  {
+    label: 'Incluye',
+    icon: 'check',
+    blocks: includes,
+    color: 'bg-petrol text-white',
+    marker: '[&_li]:marker:text-petrol',
+  },
+  {
+    label: 'No incluye',
+    icon: 'x',
+    blocks: excludes,
+    color: 'bg-danger/10 text-danger',
+    marker: '[&_li]:marker:text-danger',
+  },
+] as const;
+---
+
+<div class="grid gap-6 md:grid-cols-2">
+  {sections
+    .filter(({ blocks }) => blocks.length)
+    .map(({ label, icon, blocks, color, marker }) => (
+      <div>
+        <h3 class="flex items-center gap-2 text-base font-bold">
+          <span class={`grid size-7 place-items-center rounded-full ${color}`}>
+            <Icon name={icon} size={16} />
+          </span>
+          {label}
+        </h3>
+        <BlocksContent
+          blocks={blocks}
+          class={`mt-3 space-y-3 text-body [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1.5 ${marker}`}
+        />
+      </div>
+    ))}
+</div>

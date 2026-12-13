@@ -1,0 +1,72 @@
+---
+/**
+ * Day-by-day itinerary: a numbered timeline of native <details> cards (no JS).
+ * Day 1 starts open; the rest expand on click. Each day's content is Strapi Blocks;
+ * a day without content renders as a plain title card.
+ * Browsers with `::details-content` support animate the open/close (see .itinerary-day in global.css).
+ */
+import BlocksContent from '../ui/BlocksContent.astro';
+import Icon from '../ui/Icon.astro';
+import type { ItineraryDay } from '../../lib/api';
+
+interface Props {
+  days: ItineraryDay[];
+}
+const { days } = Astro.props;
+const dayContent = [
+  'space-y-3 text-body [&_a]:underline',
+  '[&_h2]:pt-2 [&_h3]:pt-2 [&_h4]:pt-2 [&_h5]:pt-2 [&_h6]:pt-2',
+  '[&_:is(h2,h3,h4,h5,h6)]:text-base [&_:is(h2,h3,h4,h5,h6)]:font-bold [&_:is(h2,h3,h4,h5,h6)]:text-ink',
+  '[&_:is(h2,h3,h4,h5,h6):first-child]:pt-0',
+  '[&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:space-y-1.5 [&_:is(ul,ol)]:pl-5 [&_li]:marker:text-brand',
+].join(' ');
+---
+
+<ol class="space-y-3">
+  {days.map((day, i) => (
+    <li class="relative pl-16 md:pl-20">
+      {/* Timeline: "Día N" badge + connector to the next day */}
+      <span
+        class="absolute top-2 left-0 flex size-12 flex-col items-center justify-center rounded-full bg-petrol leading-none text-white ring-4 ring-white md:size-14"
+        aria-hidden="true"
+      >
+        <span class="text-[0.625rem] font-semibold tracking-wide uppercase">Día</span>
+        <span class="mt-0.5 text-lg font-bold md:text-xl">{day.day}</span>
+      </span>
+      {i < days.length - 1 && (
+        <span
+          class="absolute top-16 -bottom-3 left-6 w-0.5 -translate-x-1/2 bg-petrol/20 md:top-[4.5rem] md:left-7"
+          aria-hidden="true"
+        />
+      )}
+
+      {day.descriptionBlocks?.length ? (
+        <details
+          class="itinerary-day group rounded-2xl border border-line bg-white transition-shadow open:shadow-raised"
+          open={i === 0}
+        >
+          <summary class="flex cursor-pointer list-none items-center gap-4 rounded-2xl px-4 py-4 select-none hover:bg-surface-soft md:px-6 [&::-webkit-details-marker]:hidden">
+            <h3 class="min-w-0 flex-1 text-base font-bold text-ink md:text-lg">
+              <span class="sr-only">Día {day.day}: </span>
+              {day.title}
+            </h3>
+            <span class="grid size-9 shrink-0 place-items-center rounded-full border border-line text-ink transition-transform duration-300 group-open:rotate-180">
+              <Icon name="chevron" size={18} />
+            </span>
+          </summary>
+          <div class="border-t border-line px-4 pt-4 pb-5 md:px-6 md:pb-6">
+            <BlocksContent blocks={day.descriptionBlocks} class={dayContent} />
+          </div>
+        </details>
+      ) : (
+        /* A day without content is just its title: nothing to expand. */
+        <div class="rounded-2xl border border-line bg-white px-4 py-4 md:px-6">
+          <h3 class="text-base font-bold text-ink md:text-lg">
+            <span class="sr-only">Día {day.day}: </span>
+            {day.title}
+          </h3>
+        </div>
+      )}
+    </li>
+  ))}
+</ol>

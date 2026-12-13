@@ -1,0 +1,86 @@
+---
+import { Image } from 'astro:assets';
+import type { TourSummary } from '../../lib/api';
+import { formatDuration, formatPrice } from '../../lib/format';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  tour: TourSummary;
+  headingLevel?: 'h2' | 'h3';
+  eager?: boolean;
+  class?: string;
+}
+
+const { tour, headingLevel: H = 'h3', eager = false, class: className } = Astro.props;
+const price = formatPrice(tour.priceFrom);
+---
+
+<article
+  class:list={[
+    'group/card relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow duration-300 ease-(--ease-smooth) hover:shadow-card-hover focus-within:shadow-card-hover',
+    className,
+  ]}
+>
+  <!-- data-tour-img: el script de transiciones (BaseLayout) le asigna el view-transition-name
+       solo a la tarjeta pulsada / de regreso, así la foto se transforma en la de la ficha. -->
+  {tour.cover.src && (
+    <div class="relative isolate aspect-[4/3] overflow-hidden bg-surface" data-tour-img={tour.slug}>
+      <Image
+        src={tour.cover.src}
+        alt={tour.cover.alt}
+        width={640}
+        height={480}
+        widths={[320, 480, 640]}
+        sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 92vw"
+        fit="cover"
+        loading={eager ? 'eager' : 'lazy'}
+        class="size-full object-cover will-change-transform transition-transform duration-500 ease-(--ease-smooth) group-hover/card:scale-105"
+      />
+    </div>
+  )}
+
+  <div class="flex flex-1 flex-col p-4">
+    {tour.destinations.length > 0 && (
+      <p class="text-xs font-semibold tracking-wide text-muted uppercase">
+        {tour.destinations.map((d) => d.name).join(' · ')}
+      </p>
+    )}
+    <H class="mt-1 line-clamp-2 text-base leading-snug font-bold">
+      <a
+        href={tour.href}
+        class="after:absolute after:inset-0 after:z-[1] after:rounded-2xl group-hover/card:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-primary"
+      >
+        {tour.title}
+      </a>
+    </H>
+    <ul class="mt-2.5 space-y-1 text-sm text-body">
+      <li class="flex items-center gap-2">
+        <Icon name="clock" size={16} class="shrink-0 text-muted" />
+        {formatDuration(tour.durationDays, tour.durationNights)}
+      </li>
+      {tour.groupSize && (
+        <li class="flex items-center gap-2">
+          <Icon name="users" size={16} class="shrink-0 text-muted" />
+          {tour.groupSize}
+        </li>
+      )}
+    </ul>
+    {tour.rating != null && tour.reviewCount ? (
+      <p class="mt-1.5 flex items-center gap-1 text-sm text-ink">
+        <Icon name="star" size={15} class="text-star" />
+        <span class="font-bold">{tour.rating.toFixed(1)}</span>
+        <span class="text-muted">({tour.reviewCount})</span>
+      </p>
+    ) : null}
+    <div class="min-h-4 flex-1" aria-hidden="true"></div>
+    <p class="border-t border-line pt-3 text-sm text-body">
+      {price ? (
+        <>
+          Desde <span class="text-base font-extrabold text-ink">{price}</span> por persona
+        </>
+      ) : (
+        <span class="text-base font-bold text-ink">Consultar precio</span>
+      )}
+    </p>
+  </div>
+</article>

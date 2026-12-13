@@ -1,0 +1,57 @@
+---
+/**
+ * Tour intro block, before the itinerary: title + rich text from Strapi, then a places gallery.
+ * The gallery is a CSS-only scroll-snap slider (touch, trackpad, shift+wheel and arrow keys).
+ * Browsers with CSS carousel support also get native arrows and dots (.place-slider in global.css).
+ */
+import { Image } from 'astro:assets';
+import type { TourIntro } from '../../lib/api';
+import BlocksContent from '../ui/BlocksContent.astro';
+
+interface Props {
+  intro: TourIntro;
+}
+const { intro } = Astro.props;
+const sliderLabel = intro.placesTitle ?? 'Lugares del tour';
+const richText =
+  'space-y-3 text-body [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1.5 [&_li]:marker:text-brand';
+---
+
+<section aria-labelledby="intro-title">
+  <h2 id="intro-title" class="mb-4 text-xl md:text-2xl">
+    {intro.title}
+  </h2>
+  {intro.description.length > 0 && <BlocksContent blocks={intro.description} class={`max-w-[68ch] ${richText}`} />}
+
+  {intro.places.length > 0 && (
+    <div class="mt-8">
+      {intro.placesTitle && <h3 class="mb-4 text-lg font-bold text-ink md:text-xl">{intro.placesTitle}</h3>}
+      {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex -- Allow arrow-key scrolling without JavaScript. */}
+      <ul class="carousel-track place-slider" data-size="place" aria-label={sliderLabel} tabindex="0">
+        {intro.places.map((place) => (
+          <li>
+            <figure class="overflow-hidden rounded-2xl border border-line bg-white">
+              {place.image ? (
+                <Image
+                  src={place.image.src}
+                  width={640}
+                  height={480}
+                  widths={[320, 480, 640]}
+                  fit="cover"
+                  sizes="(min-width: 1024px) 320px, (min-width: 640px) 42vw, 78vw"
+                  alt={place.image.alt}
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-[4/3] w-full object-cover"
+                />
+              ) : (
+                <div class="aspect-[4/3] w-full bg-surface" aria-hidden="true"></div>
+              )}
+              <figcaption class="px-4 py-3 font-semibold text-ink">{place.name}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</section>

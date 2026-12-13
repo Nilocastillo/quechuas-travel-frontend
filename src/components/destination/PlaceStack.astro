@@ -1,0 +1,96 @@
+---
+/**
+ * Large place cards that stack on top of each other while scrolling.
+ *  - Stacking is plain `position: sticky`: works everywhere, no JS.
+ *  - Browsers with scroll-driven animations also shrink the covered cards for depth.
+ * Title and intro come from Strapi (visitTitle / visitIntro).
+ */
+import { Image } from 'astro:assets';
+import type { Blocks, DestinationPlace } from '../../lib/api';
+import BlocksContent from '../ui/BlocksContent.astro';
+import Section from '../ui/Section.astro';
+import SectionHeader from '../ui/SectionHeader.astro';
+
+interface Props {
+  title: string;
+  intro: Blocks | null;
+  places: DestinationPlace[];
+}
+const { title, intro, places } = Astro.props;
+const total = places.length;
+---
+
+<Section tone="soft" aria-labelledby="visit-title">
+  <SectionHeader id="visit-title" title={title}>
+    {intro?.length ? <BlocksContent blocks={intro} class="space-y-3" /> : null}
+  </SectionHeader>
+
+  <ul class="stack mt-8 md:mt-10" style={`--total:${total}`}>
+    {places.map((place, i) => (
+      <li class="stack-item" style={`--i:${i}`}>
+        <article class="stack-card relative isolate flex size-full flex-col justify-end overflow-hidden rounded-3xl bg-ink shadow-float">
+          {place.image && (
+            <>
+              <Image
+                src={place.image.src}
+                width={1440}
+                height={900}
+                widths={[480, 768, 1024, 1440]}
+                fit="cover"
+                sizes="(min-width: 1280px) 1232px, 100vw"
+                alt={place.image.alt}
+                loading="lazy"
+                decoding="async"
+                class="absolute inset-0 -z-20 size-full object-cover"
+              />
+              <div
+                class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(0_0_0/0)_45%,rgb(0_0_0/0.75)_100%)]"
+                aria-hidden="true"
+              />
+            </>
+          )}
+          <div class="p-5 md:p-10">
+            <h3 class="max-w-3xl text-3xl text-white md:text-5xl">{place.name}</h3>
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .stack {
+    --step: 0.875rem; /* visible strip of each covered card */
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  .stack-item {
+    position: sticky;
+    top: calc(var(--header-h) + 1rem + var(--i) * var(--step));
+    height: clamp(18rem, calc(100svh - var(--header-h) - 8rem), 34rem);
+    /* Aligns every card's bottom limit, so the pile leaves the screen without collapsing. */
+    margin-bottom: calc((var(--total) - 1 - var(--i)) * var(--step));
+  }
+  .stack-card {
+    transform-origin: top center;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .stack {
+        view-timeline-name: --stack;
+      }
+      .stack-card {
+        animation: stack-shrink linear both;
+        animation-timeline: --stack;
+        animation-range: exit-crossing calc(var(--i) / var(--total) * 100%) exit-crossing 100%;
+      }
+    }
+  }
+  @keyframes stack-shrink {
+    to {
+      transform: scale(calc(1 - (var(--total) - 1 - var(--i)) * 0.03));
+    }
+  }
+</style>

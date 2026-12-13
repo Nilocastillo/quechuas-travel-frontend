@@ -1,0 +1,75 @@
+---
+/**
+ * Root-level pages from Strapi: destinations (/tours-en-cusco/), tours (/full-day-a-machu-picchu/),
+ * blog posts (/10-consejos-para-visitar-machu-picchu/, the old WordPress URLs) and the blog listing (/blogs/).
+ * All share the URL level, so one route generates them and refuses colliding slugs.
+ * A tour's URL never includes a destination: a tour can belong to several.
+ */
+import type { GetStaticPaths } from 'astro';
+import {
+  getAllToursFull,
+  getBlogPage,
+  getBlogPosts,
+  getDestinationPages,
+  type BlogPage,
+  type BlogPost,
+  type DestinationPage,
+  type Tour,
+} from '../lib/api';
+import BlogIndexView from '../views/BlogIndexView.astro';
+import DestinationView from '../views/DestinationView.astro';
+import PostView from '../views/PostView.astro';
+import TourView from '../views/TourView.astro';
+
+export const getStaticPaths = (async () => {
+  const [destinations, tours, posts, blog] = await Promise.all([
+    getDestinationPages(),
+    getAllToursFull(),
+    getBlogPosts(),
+    getBlogPage(),
+  ]);
+  // Fixed pages that also live at the root: a Strapi slug must not take them.
+  // (Declared here: getStaticPaths cannot read module-level constants.)
+  const reserved = ['contactanos', 'sobre-nosotros'];
+  const owners = new Map<string, string[]>(reserved.map((slug) => [slug, ['fixed page']]));
+  for (const [kind, slugs] of [
+    ['destination', destinations.map((d) => d.slug)],
+    ['tour', tours.map((t) => t.slug)],
+    ['blog post', posts.map((p) => p.slug)],
+    ['blog page', [blog.slug]],
+  ] as const) {
+    for (const slug of slugs) owners.set(slug, [...(owners.get(slug) ?? []), kind]);
+  }
+  const clashes = [...owners]
+    .filter(([, kinds]) => kinds.length > 1)
+    .map(([slug, kinds]) => `${slug} (${kinds.join(', ')})`);
+  if (clashes.length) {
+    throw new Error(
+      `Destination, tour, blog post and blog page slugs must differ (all live at /{slug}/): ${clashes.join('; ')}`,
+    );
+  }
+  return [
+    ...destinations.map((destination) => ({ params: { page: destination.slug }, props: { destination } })),
+    ...tours.map((tour) => ({ params: { page: tour.slug }, props: { tour } })),
+    ...posts.map((post) => ({ params: { page: post.slug }, props: { post } })),
+    { params: { page: blog.slug }, props: { blog } },
+  ];
+}) satisfies GetStaticPaths;
+
+type Props =
+  | { destination: DestinationPage; tour?: never; post?: never; blog?: never }
+  | { tour: Tour; destination?: never; post?: never; blog?: never }
+  | { post: BlogPost; destination?: never; tour?: never; blog?: never }
+  | { blog: BlogPage; destination?: never; tour?: never; post?: never };
+const { destination, tour, post, blog } = Astro.props;
+---
+
+{destination ? (
+  <DestinationView destination={destination} />
+) : post ? (
+  <PostView post={post} />
+) : blog ? (
+  <BlogIndexView page={blog} />
+) : (
+  <TourView tour={tour!} />
+)}

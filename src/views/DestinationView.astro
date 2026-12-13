@@ -1,0 +1,130 @@
+---
+/**
+ * Destination listing view (rendered by pages/[page].astro): the URL is the Strapi slug (/tours-en-cusco/); content from Strapi.
+ * Order: hero → tours intro + tour cards → "Viaja con nuestros tours" CTA → places stack →
+ * figures → reviews → agency band → FAQ. Section copy marked "fixed" lives here; the rest is edited in Strapi.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DestinationHero from '../components/destination/DestinationHero.astro';
+import PlaceStack from '../components/destination/PlaceStack.astro';
+import Stats from '../components/home/Stats.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import TourExplorer from '../components/tour/TourExplorer.astro';
+import BlocksContent from '../components/ui/BlocksContent.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import CtaBand from '../components/ui/CtaBand.astro';
+import FaqSection from '../components/ui/FaqSection.astro';
+import JsonLd from '../components/ui/JsonLd.astro';
+import Section from '../components/ui/Section.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import { site } from '../config/site';
+import { blocksToText, destinationPath, getDestinationTours, getLatestReviews, type DestinationPage } from '../lib/api';
+import { breadcrumbSchema } from '../lib/schema';
+import { whatsappLink } from '../lib/whatsapp';
+
+interface Props {
+  destination: DestinationPage;
+}
+const { destination: d } = Astro.props;
+// Reviews: the same latest reviews as the home.
+const [tours, reviews] = await Promise.all([getDestinationTours(d.slug), getLatestReviews()]);
+
+const breadcrumbs = [
+  { name: 'Inicio', href: '/' },
+  { name: d.title, href: destinationPath(d.slug) },
+];
+const title = d.seo.title?.trim() || d.title;
+const description =
+  d.seo.description?.trim() ||
+  [d.tagline, blocksToText(d.description)].filter(Boolean).join('. ').slice(0, 158) ||
+  d.title;
+const bookingLink = whatsappLink(`¡Hola ${site.name}! Quiero reservar un tour en ${d.name}.`);
+---
+
+<BaseLayout title={title} description={description} image={d.shareImage || undefined} overlayHeader>
+  <JsonLd slot="head" data={breadcrumbSchema(breadcrumbs)} />
+
+  <DestinationHero destination={d} />
+
+  <!-- Tours: intro from Strapi + cards -->
+  <Section class="!pt-5 md:!pt-6" aria-labelledby="tours-title">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="mt-8 md:mt-10">
+      <SectionHeader id="tours-title" title={d.tours.title ?? `Tours disponibles en ${d.name}`}>
+        {d.tours.intro?.length ? <BlocksContent blocks={d.tours.intro} class="space-y-3" /> : null}
+      </SectionHeader>
+    </div>
+    {tours.length > 0 ? (
+      <TourExplorer tours={tours} />
+    ) : (
+      <div class="rounded-2xl border border-line p-8 md:p-12">
+        <p class="text-xl font-bold text-ink md:text-2xl">Estamos preparando los tours en {d.name}</p>
+        <p class="mt-2 max-w-xl text-body">
+          Mientras tanto, armamos tu viaje a medida. Escríbenos con tus fechas y te enviamos un itinerario.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a
+            class="btn btn-primary"
+            href={whatsappLink(`¡Hola ${site.name}! Me interesa un tour en ${d.name}. ¿Qué opciones tienen?`)}
+            target="_blank"
+            rel="noopener"
+          >
+            Consultar por WhatsApp
+          </a>
+          <a class="btn btn-outline" href="/">
+            Ver otros destinos
+          </a>
+        </div>
+      </div>
+    )}
+  </Section>
+
+  <!-- Title and text from Strapi (ctaTitle / ctaText); fixed button -->
+  <CtaBand
+    closing={false}
+    tone="brand"
+    title={d.cta.title ?? `Viaja con nuestros tours en ${d.name}`}
+    textBlocks={d.cta.intro}
+    text={`Viajar con nuestros tours en ${d.name} es elegir una experiencia bien organizada, segura y pensada para que solo te concentres en disfrutar. Te acompañamos en cada etapa del recorrido con guías profesionales, atención personalizada y opciones de tours que se adaptan a tu tiempo, intereses y forma de viajar.`}
+    href={whatsappLink(`¡Hola ${site.name}! Quiero conversar sobre un viaje a ${d.name}.`)}
+    buttonLabel="Conversa con nosotros"
+  />
+
+  {d.visit.places.length > 0 && (
+    <PlaceStack
+      title={d.visit.title ?? `Lugares para ver en ${d.name}`}
+      intro={d.visit.intro}
+      places={d.visit.places}
+    />
+  )}
+
+  <!-- Fixed copy; figures from site.stats -->
+  <Stats
+    title={`Nuestros números hablan por nuestras experiencias en tours en ${d.name}`}
+    intro={`Nuestros tours en ${d.name} reflejan años de experiencia organizando recorridos pensados para viajeros que buscan conocer cada destino con tranquilidad y buena planificación. Cada número representa personas que confiaron en nuestro servicio, rutas realizadas y momentos que forman parte de su viaje por esta región del Perú.`}
+  />
+
+  <Testimonials reviews={reviews} cta={{ href: bookingLink, label: 'Reserva ahora' }} />
+
+  <!-- Agency band: title and text from Strapi (agencySection), shown only when filled; fixed button -->
+  {d.agency.title && (
+    <CtaBand
+      id="agency-title"
+      closing={false}
+      title={d.agency.title}
+      textBlocks={d.agency.intro}
+      text=""
+      href={whatsappLink(`¡Hola ${site.name}! Quiero planificar mi viaje a ${d.name}.`)}
+      buttonLabel="Planifica tu viaje"
+    />
+  )}
+
+  <FaqSection
+    faqs={d.faqs.items}
+    title={d.faqs.title ?? `Preguntas frecuentes sobre tours en ${d.name}`}
+    introBlocks={d.faqs.intro}
+  />
+
+  <!-- Space before the footer, whichever section ends the page -->
+  <div class="pb-14 md:pb-20"></div>
+</BaseLayout>

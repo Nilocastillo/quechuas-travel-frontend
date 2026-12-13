@@ -1,0 +1,237 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlocksContent from '../components/ui/BlocksContent.astro';
+import Gallery from '../components/tour/Gallery.astro';
+import TourHero from '../components/tour/TourHero.astro';
+import TourIntro from '../components/tour/TourIntro.astro';
+import KeyFacts from '../components/tour/KeyFacts.astro';
+import BookingCard from '../components/tour/BookingCard.astro';
+import Itinerary from '../components/tour/Itinerary.astro';
+import IncludesList from '../components/tour/IncludesList.astro';
+import TourCard from '../components/tour/TourCard.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Carousel from '../components/ui/Carousel.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
+import FaqList from '../components/ui/FaqList.astro';
+import ReviewCard from '../components/ui/ReviewCard.astro';
+import JsonLd from '../components/ui/JsonLd.astro';
+import Icon from '../components/ui/Icon.astro';
+import Testimonials from '../components/home/Testimonials.astro';
+import TrustStrip from '../components/home/TrustStrip.astro';
+import { destinationPath, getHome, getLatestReviews, getRelatedTours, getReviews, type Tour } from '../lib/api';
+import { tourBookingLink } from '../lib/whatsapp';
+import { formatDuration } from '../lib/format';
+import { breadcrumbSchema, faqPageSchema, touristTripSchema } from '../lib/schema';
+
+interface Props {
+  tour: Tour;
+}
+const { tour } = Astro.props;
+
+// Bottom of the page: the same latest reviews and licenses block as the home.
+const [related, reviews, latestReviews, home] = await Promise.all([
+  getRelatedTours(tour, 8),
+  getReviews({ tourSlug: tour.slug }),
+  getLatestReviews(),
+  getHome(),
+]);
+const rating = reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : null;
+const { faqs } = tour;
+const richText =
+  'space-y-3 text-body [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mt-1.5 [&_li]:marker:text-brand';
+
+// A tour can belong to several destinations: the first one (Strapi order) leads the breadcrumb.
+const [mainDestination] = tour.destinations;
+const breadcrumbs = [
+  { name: 'Inicio', href: '/' },
+  ...(mainDestination
+    ? [{ name: `Tours en ${mainDestination.name}`, href: destinationPath(mainDestination.slug) }]
+    : []),
+  { name: tour.title, href: tour.href },
+];
+const relatedTitle =
+  tour.destinations.length === 1 ? `Otros tours en ${mainDestination.name}` : 'Otros tours que te pueden interesar';
+
+// The subtitle is optional; some summaries already open with it: don't print it twice.
+const repeatsTagline = !!tour.tagline && tour.summary.toLowerCase().startsWith(tour.tagline.toLowerCase());
+const description =
+  tour.seo?.description ||
+  (repeatsTagline ? tour.summary : [tour.tagline, tour.summary].filter(Boolean).join('. ')).slice(0, 158) ||
+  tour.title;
+---
+
+<BaseLayout
+  title={tour.seo?.title || tour.title}
+  description={description}
+  image={tour.seo?.image || tour.cover.src || undefined}
+  hideFloatingWhatsApp
+>
+  <JsonLd
+    slot="head"
+    data={[
+      await touristTripSchema(tour),
+      breadcrumbSchema(breadcrumbs),
+      ...(faqs.length > 0 ? [faqPageSchema(faqs)] : []),
+    ]}
+  />
+
+  <div class="wrap pt-5 pb-10 md:pt-6">
+    <Breadcrumbs items={breadcrumbs} />
+
+    <header class="mt-4 mb-5">
+      <h1 class="max-w-4xl text-[1.75rem] md:text-[2.5rem]">{tour.title}</h1>
+      <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-body">
+        {rating != null && (
+          <span class="flex items-center gap-1">
+            <Icon name="star" size={16} class="text-star" />
+            <span class="font-bold text-ink">{rating.toFixed(1)}</span>
+            <span class="text-muted">
+              ({reviews.length} {reviews.length === 1 ? 'opinión' : 'opiniones'})
+            </span>
+          </span>
+        )}
+        {tour.destinations.length > 0 && (
+          <span class="flex flex-wrap items-center gap-x-1">
+            <Icon name="pin" size={16} />
+            {tour.destinations.map((d, i) => (
+              <>
+                <a
+                  href={destinationPath(d.slug)}
+                  class="font-semibold text-ink underline underline-offset-4 hover:text-primary"
+                >
+                  {d.name}
+                </a>
+                {i < tour.destinations.length - 1 ? ', ' : ', Perú'}
+              </>
+            ))}
+          </span>
+        )}
+        <span class="flex items-center gap-1">
+          <Icon name="clock" size={16} />
+          {formatDuration(tour.durationDays, tour.durationNights)}
+        </span>
+      </p>
+    </header>
+
+    {tour.images.length > 1 ? (
+      <Gallery images={tour.images} title={tour.title} slug={tour.slug} />
+    ) : tour.images.length === 1 ? (
+      <TourHero tour={tour} />
+    ) : null}
+
+    <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
+      <div class="min-w-0 divide-y divide-line [&>section]:py-8 [&>section:first-child]:pt-0">
+        {(tour.tagline || tour.summaryBlocks.length > 0) && (
+          <section aria-labelledby="resumen-title">
+            <h2 id="resumen-title" class="sr-only">
+              Resumen
+            </h2>
+            {tour.tagline && !repeatsTagline && <p class="mb-2 text-lg font-semibold text-ink">{tour.tagline}</p>}
+            <BlocksContent blocks={tour.summaryBlocks} class={`max-w-[68ch] ${richText}`} />
+          </section>
+        )}
+
+        <section aria-labelledby="acerca-title">
+          <h2 id="acerca-title" class="mb-5 text-xl md:text-2xl">
+            Acerca de esta actividad
+          </h2>
+          <KeyFacts tour={tour} />
+        </section>
+
+        {tour.intro && <TourIntro intro={tour.intro} />}
+
+        {tour.overviewBlocks.length > 0 && (
+          <section aria-labelledby="overview-title">
+            <h2 id="overview-title" class="mb-4 text-xl md:text-2xl">
+              Resumen del tour
+            </h2>
+            <BlocksContent blocks={tour.overviewBlocks} class={`max-w-[68ch] ${richText}`} />
+          </section>
+        )}
+
+        {tour.itineraryIntroBlocks.length + tour.itinerary.length > 0 && (
+          <section aria-labelledby="experiencia-title">
+            <h2 id="experiencia-title" class="mb-5 text-xl md:text-2xl">
+              Experiencia
+            </h2>
+            {tour.itineraryIntroBlocks.length > 0 && (
+              <BlocksContent blocks={tour.itineraryIntroBlocks} class={`mb-6 max-w-[68ch] ${richText}`} />
+            )}
+            {tour.itinerary.length > 0 && <Itinerary days={tour.itinerary} />}
+          </section>
+        )}
+
+        {tour.includes.length + tour.excludes.length > 0 && (
+          <section aria-labelledby="incluye-title">
+            <h2 id="incluye-title" class="mb-5 text-xl md:text-2xl">
+              Qué incluye
+            </h2>
+            <IncludesList includes={tour.includesBlocks} excludes={tour.excludesBlocks} />
+          </section>
+        )}
+
+        {tour.recommendations.length > 0 && (
+          <section aria-labelledby="recomendaciones-title">
+            <h2 id="recomendaciones-title" class="mb-4 text-xl md:text-2xl">
+              Qué llevar
+            </h2>
+            <BlocksContent blocks={tour.recommendationBlocks} class={richText} />
+          </section>
+        )}
+
+        {faqs.length > 0 && (
+          <section aria-labelledby="preguntas-title">
+            <h2 id="preguntas-title" class="mb-2 text-xl md:text-2xl">
+              Preguntas frecuentes
+            </h2>
+            <FaqList faqs={faqs} />
+          </section>
+        )}
+
+        {reviews.length > 0 && (
+          <section aria-labelledby="opiniones-tour-title">
+            <h2 id="opiniones-tour-title" class="mb-5 text-xl md:text-2xl">
+              Opiniones de este tour
+            </h2>
+            <ul class="grid gap-4 md:grid-cols-2">
+              {reviews.map((r) => (
+                <li>
+                  <ReviewCard review={r} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <BookingCard tour={tour} />
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <section class="wrap" aria-labelledby="relacionados-title">
+      <SectionHeader
+        id="relacionados-title"
+        title={relatedTitle}
+        href={tour.destinations.length === 1 ? destinationPath(mainDestination.slug) : undefined}
+      />
+      <Carousel label={relatedTitle}>
+        {related.map((t) => (
+          <li>
+            <TourCard tour={t} />
+          </li>
+        ))}
+      </Carousel>
+    </section>
+  )}
+
+  <Testimonials
+    reviews={latestReviews}
+    cta={{ href: tourBookingLink(tour.title, new URL(tour.href, Astro.site).toString()), label: 'Reserva este tour' }}
+  />
+
+  <TrustStrip section={home.trustSection} />
+
+  <!-- Space before the footer -->
+  <div class="pb-14 md:pb-20"></div>
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import type { Tour } from '../../lib/api';
+
+interface Props {
+  tour: Tour;
+}
+const { tour } = Astro.props;
+const image = tour.images[0]!;
+---
+
+<!-- One large photo inside the page container. It shares its view-transition-name with the tour card. -->
+<div class="overflow-hidden rounded-2xl bg-surface max-md:aspect-[4/3] md:h-[min(56vh,460px)]" data-vt-slug={tour.slug}>
+  <Image
+    src={image.src}
+    alt={image.alt}
+    width={1280}
+    height={560}
+    widths={[640, 960, 1280]}
+    sizes="(min-width: 1280px) 1232px, 100vw"
+    fit="cover"
+    loading="eager"
+    fetchpriority="high"
+    class="size-full object-cover object-[50%_30%]"
+    style={`view-transition-name: tour-img-${tour.slug}; view-transition-class: tour-img`}
+  />
+</div>
