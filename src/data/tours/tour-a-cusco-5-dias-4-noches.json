@@ -1,0 +1,74 @@
+{
+  "title": "Tour a Cusco 5 días 4 noches",
+  "tagline": "Cusco, Valle Sagrado, Machu Picchu y Montaña de 7 colores",
+  "destination": "cusco",
+  "groupSize": "2 a 12 personas",
+  "startsAt": "Recojo desde hotel, Cusco Ciudad",
+  "endsAt": "Traslado al hotel, Cusco Ciudad",
+  "transport": "Bus turístico & Tren",
+  "priceFrom": 551.11,
+  "durationDays": 5,
+  "durationNights": 4,
+  "accommodation": "Hotel 3★ en Cusco y Aguas Calientes",
+  "featured": false,
+  "summary": "Cusco, Valle Sagrado, Machu Picchu y Montaña de 7 colores. Programa organizado desde Cusco con traslados, entradas y guía bilingüe incluidos. Los detalles finales se ajustan a tus fechas y a la disponibilidad de trenes y entradas.",
+  "images": [
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/02/Tour-a-Cusco-5-dias-4-noches.webp",
+      "alt": "Tour a Cusco 5 días 4 noches"
+    }
+  ],
+  "itinerary": [
+    {
+      "day": 1,
+      "title": "Llegada y city tour en Cusco",
+      "description": "Recojo y traslado al hotel. Por la tarde, visita a la Catedral, el Coricancha, Sacsayhuamán, Q'enqo, Puca Pucara y Tambomachay."
+    },
+    {
+      "day": 2,
+      "title": "Valle Sagrado de los Incas",
+      "description": "Pisac, Urubamba y la fortaleza de Ollantaytambo. Noche en Aguas Calientes o retorno a Cusco según el programa."
+    },
+    {
+      "day": 3,
+      "title": "Machu Picchu",
+      "description": "Subida temprano en bus, visita guiada de la ciudadela y retorno en tren a Cusco."
+    },
+    {
+      "day": 4,
+      "title": "Montaña de 7 colores",
+      "description": "Salida de madrugada hacia Vinicunca (5036 m s. n. m.), caminata de ascenso y retorno a Cusco por la tarde."
+    },
+    {
+      "day": 5,
+      "title": "Traslado de salida",
+      "description": "Desayuno y traslado al aeropuerto o terminal según tu horario."
+    }
+  ],
+  "includes": [
+    "Traslados aeropuerto/terminal – hotel – aeropuerto/terminal",
+    "Alojamiento en hotel turístico en Cusco con desayuno",
+    "City tour en Cusco con entradas",
+    "Tren a Machu Picchu ida y vuelta",
+    "Bus de subida y bajada a Machu Picchu",
+    "Entrada a Machu Picchu",
+    "Guía bilingüe en todas las excursiones",
+    "Asistencia de la agencia por WhatsApp"
+  ],
+  "excludes": [
+    "Vuelos nacionales e internacionales",
+    "Almuerzos y cenas no indicados",
+    "Boleto turístico del Cusco (según itinerario)",
+    "Propinas y gastos personales"
+  ],
+  "recommendations": [
+    "Pasaporte o DNI original",
+    "Ropa abrigadora en capas y casaca impermeable",
+    "Bloqueador, gorra y lentes de sol",
+    "Descansar el primer día para aclimatarte a la altura"
+  ],
+  "faqs": ["como-reservar", "altura-cusco"],
+  "legacyPath": "/tour-a-cusco-5-dias-4-noches/",
+  "contentStatus": "pendiente-validacion",
+  "editorialNote": "Contenido pendiente de validar con el cliente: itinerario, incluye y datos operativos son un borrador."
+}

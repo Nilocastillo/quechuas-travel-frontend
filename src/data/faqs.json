@@ -1,0 +1,51 @@
+[
+  {
+    "id": "como-funciona-agencia",
+    "question": "¿Cómo funciona una agencia de turismo?",
+    "answer": "Nos encargamos de toda la logística de tu viaje: reservamos entradas, trenes, transporte, hoteles y guías, y coordinamos los horarios para que solo te preocupes por disfrutar. Nos escribes por WhatsApp, te enviamos una propuesta con precio cerrado y, al confirmar, te acompañamos antes y durante el tour.",
+    "placements": ["home"],
+    "order": 1
+  },
+  {
+    "id": "emergencia-medica",
+    "question": "¿Qué sucede si tengo una emergencia médica durante un tour?",
+    "answer": "Nuestros guías están capacitados en primeros auxilios y conocen los centros de salud más cercanos en cada ruta. Ante cualquier emergencia te trasladamos a atención médica y nuestro equipo en Cusco coordina con tu seguro y tu familia. Te recomendamos viajar con un seguro de viaje que cubra actividades en altura.",
+    "placements": ["home"],
+    "order": 2
+  },
+  {
+    "id": "es-seguro",
+    "question": "¿Es seguro viajar con una agencia de turismo en Perú?",
+    "answer": "Sí, siempre que la agencia esté formalmente registrada. Quechuas Travel opera con RUC 20603791470, está inscrita en Sunarp, cuenta con licencia municipal y registro en GERCETUR. Antes de pagar a cualquier agencia, verifica estos datos y desconfía de precios demasiado bajos.",
+    "placements": ["home"],
+    "order": 3
+  },
+  {
+    "id": "costo-guia",
+    "question": "¿Cuánto cobra un guía turístico por día en Perú?",
+    "answer": "Depende del destino, el idioma y el tamaño del grupo. Un guía oficial en Cusco suele costar entre 50 y 120 USD por día para servicio privado. En nuestros tours el guía bilingüe ya está incluido en el precio, así que no tienes que contratarlo por separado.",
+    "placements": ["home"],
+    "order": 4
+  },
+  {
+    "id": "altura-cusco",
+    "question": "¿Cómo evito el mal de altura en Cusco?",
+    "answer": "Descansa el primer día, hidrátate, come ligero y evita el alcohol las primeras 24 horas. El mate de coca ayuda. Si tienes alguna condición médica, consulta a tu médico antes de viajar.",
+    "placements": ["tour"],
+    "order": 10
+  },
+  {
+    "id": "como-reservar",
+    "question": "¿Cómo reservo y pago el tour?",
+    "answer": "Escríbenos por WhatsApp con la fecha y el número de viajeros. Confirmamos disponibilidad, te enviamos el detalle por escrito y los medios de pago. Las entradas a Machu Picchu y los trenes se compran apenas confirmas, porque los cupos son limitados.",
+    "placements": ["tour"],
+    "order": 11
+  },
+  {
+    "id": "full-day-ritmo",
+    "question": "¿El full day a Machu Picchu es muy cansado?",
+    "answer": "Es un día largo: sales a las 3:30 a.m. y vuelves por la noche. Si tienes poco tiempo es la mejor opción; si prefieres un ritmo más tranquilo, te recomendamos el tour de 2 días y 1 noche con noche en Aguas Calientes.",
+    "placements": [],
+    "order": 20
+  }
+]

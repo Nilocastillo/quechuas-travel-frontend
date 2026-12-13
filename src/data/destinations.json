@@ -1,0 +1,479 @@
+[
+  {
+    "id": "cusco",
+    "name": "Cusco",
+    "tagline": "La ciudad del imperio inca",
+    "description": "Capital del Tawantinsuyo y puerta de entrada a Machu Picchu. Templos incas bajo iglesias coloniales, mercados llenos de color y el Valle Sagrado a una hora de la ciudad.",
+    "heroImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/los-mejores-tours-a-cusco.webp",
+      "alt": "Collage de Machu Picchu y viajeros en Cusco"
+    },
+    "order": 1,
+    "comingSoon": false,
+    "seo": {
+      "title": "Tours en Cusco y Machu Picchu",
+      "description": "Tours en Cusco desde 1 hasta 7 días: Machu Picchu, Valle Sagrado, Montaña de 7 Colores y más. Reserva por WhatsApp con Quechuas Travel."
+    },
+    "cardImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/machu-picchu-en-full-day-a-machu-picchu.webp",
+      "alt": "Ciudadela de Machu Picchu en Cusco"
+    },
+    "coverImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/Machu-Picchu-tour-10-dias-por-peru.webp",
+      "alt": "Llama frente a la ciudadela de Machu Picchu"
+    },
+    "visit": {
+      "title": "Lugares para ver en nuestros tours en Cusco",
+      "intro": "Nuestros tours en Cusco te llevan a conocer los destinos más representativos de la región, combinando historia, cultura y paisajes únicos. Cada recorrido está pensado para que disfrutes de lugares emblemáticos, con el tiempo adecuado y la explicación de guías expertos que enriquecen cada visita.",
+      "places": [
+        {
+          "name": "Plaza de Armas",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Catedral%2C_Plaza_de_Armas%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_77.JPG/1920px-Catedral%2C_Plaza_de_Armas%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_77.JPG",
+            "alt": "Templos coloniales en la Plaza de Armas de Cusco",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACatedral%2C_Plaza_de_Armas%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_77.JPG"
+          }
+        },
+        {
+          "name": "Sacsayhuamán",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_40.JPG/1920px-Sacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_40.JPG",
+            "alt": "Muros de piedra de Sacsayhuamán",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ASacsayhuam%C3%A1n%2C_Cusco%2C_Per%C3%BA%2C_2015-07-31%2C_DD_40.JPG"
+          }
+        },
+        {
+          "name": "Centro de textiles tradicionales de Cusco",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/2015_Smithsonian_folklife_festival_DC_-_Cusco_Weavers_-_09.jpg/1920px-2015_Smithsonian_folklife_festival_DC_-_Cusco_Weavers_-_09.jpg",
+            "alt": "Manos tejiendo en un telar andino",
+            "credit": "Foto: Jarek Tuszyński, CC BY 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3A2015_Smithsonian_folklife_festival_DC_-_Cusco_Weavers_-_09.jpg"
+          }
+        },
+        {
+          "name": "Machu Picchu",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Machu_Picchu_Panorama_2025.jpg/1920px-Machu_Picchu_Panorama_2025.jpg",
+            "alt": "Panorámica de la ciudadela de Machu Picchu",
+            "credit": "Foto: Jorge Castro Ruso, CC BY-SA 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AMachu_Picchu_Panorama_2025.jpg"
+          }
+        },
+        {
+          "name": "Montaña de 7 colores",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vinicunca%2C_Rainbow_Mountain.jpg/1920px-Vinicunca%2C_Rainbow_Mountain.jpg",
+            "alt": "Franjas de colores de la montaña Vinicunca",
+            "credit": "Foto: Yifan Wang, CC BY 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AVinicunca%2C_Rainbow_Mountain.jpg"
+          }
+        },
+        {
+          "name": "Coricancha",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Convent_of_Santo_Domingo_atop_the_Coricancha.jpg/1920px-Convent_of_Santo_Domingo_atop_the_Coricancha.jpg",
+            "alt": "Convento de Santo Domingo sobre el Coricancha",
+            "credit": "Foto: Brian Jeffery Beggerly, CC BY 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AConvent_of_Santo_Domingo_atop_the_Coricancha.jpg"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "arequipa",
+    "name": "Arequipa",
+    "tagline": "La ciudad blanca al pie del Misti",
+    "description": "Casonas de sillar, el Monasterio de Santa Catalina y el Cañón del Colca, uno de los más profundos del mundo, donde vuela el cóndor andino.",
+    "heroImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/Tours-a-arequipa.webp",
+      "alt": "Torre de la catedral de Arequipa con el volcán Misti al atardecer"
+    },
+    "order": 2,
+    "comingSoon": false,
+    "cardImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/Tours-a-arequipa.webp",
+      "alt": "Torre de la catedral de Arequipa con el volcán Misti al atardecer"
+    },
+    "coverImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/Tours-a-arequipa.webp",
+      "alt": "Torre de la catedral de Arequipa con el volcán Misti al atardecer"
+    },
+    "visit": {
+      "title": "Lugares para ver en los tours a Arequipa",
+      "intro": "Los tours a Arequipa te permiten conocer este destino de una forma completa, combinando historia, cultura y paisajes en una sola experiencia. Cada recorrido está pensado para que puedas apreciar la esencia de la ciudad y sus alrededores, con actividades organizadas que se adaptan a distintos tiempos de viaje.",
+      "places": [
+        {
+          "name": "Cañón del Colca",
+          "image": {
+            "src": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Condor_en_Ca%C3%B1%C3%B3n_del_Colca_-_panoramio.jpg",
+            "alt": "Cóndor volando sobre el Cañón del Colca",
+            "credit": "Foto: Eduardo Manchon, CC BY-SA 3.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACondor_en_Ca%C3%B1%C3%B3n_del_Colca_-_panoramio.jpg"
+          }
+        },
+        {
+          "name": "Monasterio de Santa Catalina",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Santa_Catalina_Monastery%2C_Arequipa_-_53032077180.jpg/1920px-Santa_Catalina_Monastery%2C_Arequipa_-_53032077180.jpg",
+            "alt": "Calle de muros rojos del Monasterio de Santa Catalina",
+            "credit": "Foto: Hans Brian Brandsberg Berg, CC BY 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ASanta_Catalina_Monastery%2C_Arequipa_-_53032077180.jpg"
+          }
+        },
+        {
+          "name": "Volcán Misti",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Volc%C3%A1n_Misti_desde_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_03.JPG/1920px-Volc%C3%A1n_Misti_desde_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_03.JPG",
+            "alt": "Volcán Misti visto desde Arequipa",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AVolc%C3%A1n_Misti_desde_Arequipa%2C_Per%C3%BA%2C_2015-08-02%2C_DD_03.JPG"
+          }
+        },
+        {
+          "name": "Ruta del Sillar",
+          "image": {
+            "src": "https://quechuastravel.com/wp-content/uploads/2026/05/tour-ruta-del-sillar-.webp",
+            "alt": "Canteras de la Ruta del Sillar"
+          }
+        },
+        {
+          "name": "Mirador de Yanahuara",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Mirador_of_Yanahuara%2C_Arequipa.jpg/1920px-Mirador_of_Yanahuara%2C_Arequipa.jpg",
+            "alt": "Arcos de sillar del Mirador de Yanahuara",
+            "credit": "Foto: Filipe Fortes, CC BY-SA 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AMirador_of_Yanahuara%2C_Arequipa.jpg"
+          }
+        },
+        {
+          "name": "Reserva Nacional de Salinas y Aguada Blanca",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/P1030590_P%C3%A9rou%2C_Reserva_Nacional_Salinas_y_Aguada_Blanca%2C_premi%C3%A8res_vigognes_%C3%A0_l%27%C3%A9tat_sauvage_%28cropped%29.jpg/1920px-P1030590_P%C3%A9rou%2C_Reserva_Nacional_Salinas_y_Aguada_Blanca%2C_premi%C3%A8res_vigognes_%C3%A0_l%27%C3%A9tat_sauvage_%28cropped%29.jpg",
+            "alt": "Vicuñas en la Reserva Nacional de Salinas y Aguada Blanca",
+            "credit": "Foto: Marie Thérèse Hébert & Jean Robert Thiba, CC BY-SA 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AP1030590_P%C3%A9rou%2C_Reserva_Nacional_Salinas_y_Aguada_Blanca%2C_premi%C3%A8res_vigognes_%C3%A0_l%27%C3%A9tat_sauvage_%28cropped%29.jpg"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "nazca",
+    "name": "Nazca",
+    "tagline": "Las líneas que solo se entienden desde el cielo",
+    "description": "Geoglifos milenarios trazados en el desierto, acueductos de Cantalloc todavía en uso y el cementerio de Chauchilla.",
+    "heroImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/01/Lineas-de-Nazca-en-nuestros-tours-en-Peru.webp",
+      "alt": "Geoglifo del colibrí en las Líneas de Nazca"
+    },
+    "order": 3,
+    "comingSoon": true,
+    "cardImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/01/Lineas-de-Nazca-en-nuestros-tours-en-Peru.webp",
+      "alt": "Geoglifo del colibrí en las Líneas de Nazca"
+    },
+    "coverImage": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/04-Nazca_Lines-nX-22.jpg/1920px-04-Nazca_Lines-nX-22.jpg",
+      "alt": "Geoglifo del colibrí en las Líneas de Nazca visto desde una avioneta",
+      "credit": "Foto: PsamatheM, CC BY-SA 4.0, Wikimedia Commons"
+    },
+    "visit": {
+      "title": "Descubre Perú con los mejores tours en Nazca",
+      "intro": "Adéntrate en una de las zonas más fascinantes del país con nuestros tours en Nazca, donde historia y paisaje se combinan de una forma única. Sobrevuela las emblemáticas Líneas de Nazca y comprende por qué este destino sigue despertando interés en viajeros de todo el mundo.",
+      "places": [
+        {
+          "name": "Líneas de Nazca",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG/1920px-L%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG",
+            "alt": "Geoglifo del colibrí en las Líneas de Nazca",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AL%C3%ADneas_de_Nazca%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_52.JPG"
+          }
+        },
+        {
+          "name": "Mirador de las Líneas de Nazca",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/El_antiguo_mirador_de_las_l%C3%ADneas_de_nasca.jpg/1920px-El_antiguo_mirador_de_las_l%C3%ADneas_de_nasca.jpg",
+            "alt": "Torre mirador de las Líneas de Nazca en el desierto",
+            "credit": "Foto: pablo majuan carrasco, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AEl_antiguo_mirador_de_las_l%C3%ADneas_de_nasca.jpg"
+          }
+        },
+        {
+          "name": "Cementerio de Chauchilla",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Nazca-chauchilla-c07.jpg/1920px-Nazca-chauchilla-c07.jpg",
+            "alt": "Tumba abierta en el Cementerio de Chauchilla",
+            "credit": "Foto: Colegota (el autor), CC BY-SA 2.5 es, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ANazca-chauchilla-c07.jpg"
+          }
+        },
+        {
+          "name": "Acueductos de Cantalloc",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Acueductos_subterr%C3%A1neos_de_Cantalloc%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_09.JPG/1920px-Acueductos_subterr%C3%A1neos_de_Cantalloc%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_09.JPG",
+            "alt": "Pozos en espiral de los Acueductos de Cantalloc",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AAcueductos_subterr%C3%A1neos_de_Cantalloc%2C_Nazca%2C_Per%C3%BA%2C_2015-07-29%2C_DD_09.JPG"
+          }
+        },
+        {
+          "name": "Cahuachi",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cahuachi_14.jpg/1920px-Cahuachi_14.jpg",
+            "alt": "Pirámide escalonada de Cahuachi",
+            "credit": "Foto: Ed88, CC BY-SA 3.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACahuachi_14.jpg"
+          }
+        },
+        {
+          "name": "Museo Antonini",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Museo_Antonini_01.jpg/1920px-Museo_Antonini_01.jpg",
+            "alt": "Museo Antonini en Nazca",
+            "credit": "Foto: Codas, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AMuseo_Antonini_01.jpg"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "puno",
+    "name": "Puno",
+    "tagline": "A orillas del lago Titicaca",
+    "description": "Islas flotantes de los Uros, tejedores de Taquile y atardeceres a 3800 metros sobre el lago navegable más alto del mundo.",
+    "heroImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/02/Lago-titicaca-en-nuestros-tours-en-puno.webp",
+      "alt": "Islas flotantes de los Uros en el lago Titicaca"
+    },
+    "order": 4,
+    "comingSoon": true,
+    "cardImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/02/Lago-titicaca-en-nuestros-tours-en-puno.webp",
+      "alt": "Islas flotantes de los Uros en el lago Titicaca"
+    },
+    "coverImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/02/Tours-en-Puno.webp",
+      "alt": "Islas flotantes de los Uros en el lago Titicaca"
+    },
+    "visit": {
+      "title": "Lugares para ver en Puno",
+      "intro": "Nuestros tours en Puno están pensados para viajeros que quieren conectar con la vida local, aprender de sus tradiciones y explorar el altiplano de forma organizada y sin complicaciones. Cada recorrido te permite vivir la esencia auténtica de Puno con atención cercana y experiencias que dejan huella.",
+      "places": [
+        {
+          "name": "Lago Titicaca",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Amanecer_en_el_lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_01.JPG/1920px-Amanecer_en_el_lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_01.JPG",
+            "alt": "Amanecer sobre el lago Titicaca",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AAmanecer_en_el_lago_Titicaca%2C_Puno%2C_Per%C3%BA%2C_2015-08-01%2C_DD_01.JPG"
+          }
+        },
+        {
+          "name": "Templo de Wiracocha",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Raqchi_Temple_of_Wiracocha_%281%29.jpg/1920px-Raqchi_Temple_of_Wiracocha_%281%29.jpg",
+            "alt": "Muro del Templo de Wiracocha en Raqchi",
+            "credit": "Foto: Pierre André Leclercq, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ARaqchi_Temple_of_Wiracocha_%281%29.jpg"
+          }
+        },
+        {
+          "name": "Andahuaylillas",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Saint_Peter_the_Apostle_of_Andahuaylillas.jpg/1920px-Saint_Peter_the_Apostle_of_Andahuaylillas.jpg",
+            "alt": "Iglesia de San Pedro Apóstol de Andahuaylillas",
+            "credit": "Foto: Hans Brian Brandsberg Berg, CC BY 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ASaint_Peter_the_Apostle_of_Andahuaylillas.jpg"
+          }
+        },
+        {
+          "name": "Isla Taquile",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Peru_Isla_Taquile.jpg/1920px-Peru_Isla_Taquile.jpg",
+            "alt": "Andenes de la isla Taquile frente al lago",
+            "credit": "Foto: Unukorno, CC BY 3.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3APeru_Isla_Taquile.jpg"
+          }
+        },
+        {
+          "name": "Islas Flotantes de los Uros",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_26.JPG/1920px-Islas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_26.JPG",
+            "alt": "Islas flotantes de los Uros en el lago Titicaca",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AIslas_flotantes_de_los_Uros%2C_Lago_Titicaca%2C_Per%C3%BA%2C_2015-08-01%2C_DD_26.JPG"
+          }
+        },
+        {
+          "name": "Puno",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Puno-Peru.jpeg/1920px-Puno-Peru.jpeg",
+            "alt": "Vista de la ciudad de Puno",
+            "credit": "Foto: en:User:Bcasterline, Public domain, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3APuno-Peru.jpeg"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "ica",
+    "name": "Ica",
+    "tagline": "Dunas, oasis y océano",
+    "description": "Tubulares y sandboard en la Huacachina, lobos marinos en las Islas Ballestas y bodegas de pisco en el valle.",
+    "heroImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/01/La-Huacachina%E2%80%8B-en-nuestros-tours-en-Peru.webp",
+      "alt": "Oasis de la Huacachina rodeado de dunas"
+    },
+    "order": 5,
+    "comingSoon": true,
+    "cardImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/01/La-Huacachina%E2%80%8B-en-nuestros-tours-en-Peru.webp",
+      "alt": "Oasis de la Huacachina rodeado de dunas"
+    },
+    "coverImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/02/Tours-a-Ica.webp",
+      "alt": "Oasis de la Huacachina rodeado de palmeras y dunas"
+    },
+    "visit": {
+      "title": "Tours en Ica: ¿qué lugares puedes visitar?",
+      "intro": "Estos recorridos te permiten descubrir los principales atractivos de la región, combinando desierto, naturaleza y tradiciones locales. Cada experiencia está diseñada para que vivas lugares emblemáticos como oasis, viñedos y paisajes costeros, con tiempos bien distribuidos y el acompañamiento de guías expertos.",
+      "places": [
+        {
+          "name": "Huacachina",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Oasis_de_Huacachina%2C_Ica%2C_Per%C3%BA%2C_2015-07-29%2C_DD_18.JPG/1920px-Oasis_de_Huacachina%2C_Ica%2C_Per%C3%BA%2C_2015-07-29%2C_DD_18.JPG",
+            "alt": "Oasis de la Huacachina entre dunas",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AOasis_de_Huacachina%2C_Ica%2C_Per%C3%BA%2C_2015-07-29%2C_DD_18.JPG"
+          }
+        },
+        {
+          "name": "Paracas",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Golden_coast_of_Paracas%2C_Peru.jpg/1920px-Golden_coast_of_Paracas%2C_Peru.jpg",
+            "alt": "Acantilados dorados de la Reserva de Paracas",
+            "credit": "Foto: Inti Runa Viajero, CC BY 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AGolden_coast_of_Paracas%2C_Peru.jpg"
+          }
+        },
+        {
+          "name": "Islas Ballestas",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Ballestas_Islands_P%C3%A9rou_2011.jpg/1920px-Ballestas_Islands_P%C3%A9rou_2011.jpg",
+            "alt": "Formaciones rocosas de las Islas Ballestas",
+            "credit": "Foto: PIERRE ANDRE LECLERCQ, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ABallestas_Islands_P%C3%A9rou_2011.jpg"
+          }
+        },
+        {
+          "name": "Tacama"
+        },
+        {
+          "name": "Cañón de los Perdidos",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Los_impulsores_del_%22Ca%C3%B1%C3%B3n_de_los_Perdidos%22_2015_03.jpg/1920px-Los_impulsores_del_%22Ca%C3%B1%C3%B3n_de_los_Perdidos%22_2015_03.jpg",
+            "alt": "Formaciones del Cañón de los Perdidos",
+            "credit": "Foto: Pedro Nestor Neyra Diaz, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ALos_impulsores_del_%22Ca%C3%B1%C3%B3n_de_los_Perdidos%22_2015_03.jpg"
+          }
+        },
+        {
+          "name": "Museo Regional de Ica",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cr%C3%A1neos_Museo_Regional_de_Ica%2C_Per%C3%BA_02.JPG/1920px-Cr%C3%A1neos_Museo_Regional_de_Ica%2C_Per%C3%BA_02.JPG",
+            "alt": "Sala del Museo Regional de Ica",
+            "credit": "Foto: Namiac, CC BY-SA 3.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACr%C3%A1neos_Museo_Regional_de_Ica%2C_Per%C3%BA_02.JPG"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "lima",
+    "name": "Lima",
+    "tagline": "Capital gastronómica frente al Pacífico",
+    "description": "Centro histórico virreinal, acantilados de Miraflores, la bohemia de Barranco y la mejor cocina de Sudamérica.",
+    "heroImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/01/Lima-en-nuestros-tours-en-Peru.webp",
+      "alt": "Centro histórico de Lima"
+    },
+    "order": 6,
+    "comingSoon": true,
+    "cardImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/01/Lima-en-nuestros-tours-en-Peru.webp",
+      "alt": "Centro histórico de Lima"
+    },
+    "coverImage": {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/02/Tours-en-Lima.webp",
+      "alt": "Costa Verde y acantilados de Miraflores en Lima"
+    },
+    "visit": {
+      "title": "Descubre Perú con los mejores tours desde Lima",
+      "intro": "Con nuestros tours desde Lima, cada viaje se convierte en una aventura única. Sal de la ciudad y adéntrate en paisajes, tradiciones y experiencias que solo Perú puede ofrecer. Perfectos para quienes buscan explorar más allá de lo común y llevarse recuerdos inolvidables de cada destino.",
+      "places": [
+        {
+          "name": "Circuito Mágico del Agua",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Circuito_m%C3%A1gico_del_agua%2C_Parque_Reserva%2C_Lima%2C_Per%C3%BA%2C_2015-07-28%2C_DD_123.JPG/1920px-Circuito_m%C3%A1gico_del_agua%2C_Parque_Reserva%2C_Lima%2C_Per%C3%BA%2C_2015-07-28%2C_DD_123.JPG",
+            "alt": "Túnel de agua del Circuito Mágico del Agua",
+            "credit": "Foto: Diego Delso, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACircuito_m%C3%A1gico_del_agua%2C_Parque_Reserva%2C_Lima%2C_Per%C3%BA%2C_2015-07-28%2C_DD_123.JPG"
+          }
+        },
+        {
+          "name": "Catacumbas de San Francisco",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Catacombs_of_Convento_de_San_Francisco_de_Asis.jpg/1920px-Catacombs_of_Convento_de_San_Francisco_de_Asis.jpg",
+            "alt": "Catacumbas del convento de San Francisco",
+            "credit": "Foto: Sucram Yef, CC BY 2.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACatacombs_of_Convento_de_San_Francisco_de_Asis.jpg"
+          }
+        },
+        {
+          "name": "Plaza Mayor de Lima",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Palacio_municipa_Plaza_Mayor%2C_Lima_P%C3%A9rou_en_2011.jpg/1920px-Palacio_municipa_Plaza_Mayor%2C_Lima_P%C3%A9rou_en_2011.jpg",
+            "alt": "Palacio Municipal en la Plaza Mayor de Lima",
+            "credit": "Foto: Pierre André Leclercq, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3APalacio_municipa_Plaza_Mayor%2C_Lima_P%C3%A9rou_en_2011.jpg"
+          }
+        },
+        {
+          "name": "Parque del Amor",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Parque_del_Amor_2013.jpg/1920px-Parque_del_Amor_2013.jpg",
+            "alt": "Escultura El Beso en el Parque del Amor",
+            "credit": "Foto: Quado678, CC BY 3.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AParque_del_Amor_2013.jpg"
+          }
+        },
+        {
+          "name": "Parque El Olivar",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/El_Olivar%2C_San_Isidro%2C_Lima_03.jpg/1920px-El_Olivar%2C_San_Isidro%2C_Lima_03.jpg",
+            "alt": "Olivos del Parque El Olivar",
+            "credit": "Foto: Carlo Brescia, CC BY-SA 4.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3AEl_Olivar%2C_San_Isidro%2C_Lima_03.jpg"
+          }
+        },
+        {
+          "name": "Larcomar",
+          "image": {
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Larcomar_-_Miraflores%2C_Lima_-_Peru_-_panoramio.jpg/1920px-Larcomar_-_Miraflores%2C_Lima_-_Peru_-_panoramio.jpg",
+            "alt": "Larcomar sobre el acantilado de Miraflores",
+            "credit": "Foto: Paulo JC Nogueira, CC BY-SA 3.0, Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File%3ALarcomar_-_Miraflores%2C_Lima_-_Peru_-_panoramio.jpg"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,89 @@
+{
+  "title": "Full day a Machu Picchu",
+  "tagline": "Machu Picchu en un día",
+  "destination": "cusco",
+  "priceFrom": 369.86,
+  "durationDays": 1,
+  "durationNights": 0,
+  "groupSize": "8 a 12 personas",
+  "accommodation": "Full day (sin alojamiento)",
+  "startsAt": "Recojo desde hotel, Cusco Ciudad",
+  "endsAt": "Traslado al hotel, Cusco Ciudad",
+  "transport": "Bus & Tren",
+  "featured": true,
+  "summary": "Sal de Cusco de madrugada, viaja en tren por el valle del Urubamba y recorre la ciudadela inca con un guía bilingüe. Todo coordinado en un solo día: transporte, tren, bus de subida, entrada y guía. Ideal si tienes pocos días en Cusco y no quieres perderte Machu Picchu.",
+  "images": [
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/full-day-a-machu-picchu-1.webp",
+      "alt": "Viajero frente a la ciudadela de Machu Picchu entre nubes"
+    },
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/machu-picchu-en-full-day-a-machu-picchu.webp",
+      "alt": "Vista panorámica de la ciudadela de Machu Picchu"
+    },
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/Ollantaytambo-en-full-day-a-Machu-Picchu.webp",
+      "alt": "Andenes incas de Ollantaytambo, punto de salida del tren"
+    },
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/03/aguas-calientes-en-full-day-a-machu-picchu.webp",
+      "alt": "Pueblo de Aguas Calientes junto al río Urubamba"
+    }
+  ],
+  "itinerary": [
+    {
+      "day": 1,
+      "title": "Machu Picchu desde Cusco",
+      "description": "Un día completo para conocer la maravilla del mundo y volver a dormir a Cusco.",
+      "steps": [
+        {
+          "time": "03:30",
+          "text": "Recojo desde tu hotel en Cusco."
+        },
+        {
+          "time": "05:00",
+          "text": "Traslado en bus turístico hasta la estación de Ollantaytambo."
+        },
+        {
+          "time": "05:05 / 06:10",
+          "text": "Tren a Aguas Calientes por el valle del Urubamba."
+        },
+        {
+          "text": "Bus de subida hasta la entrada de Machu Picchu."
+        },
+        {
+          "text": "Visita guiada por la ciudadela, aproximadamente 2,5 horas."
+        },
+        {
+          "text": "Bajada en bus a Aguas Calientes y almuerzo libre."
+        },
+        {
+          "time": "14:30 / 19:00",
+          "text": "Tren de retorno a Ollantaytambo y traslado a Cusco."
+        },
+        {
+          "time": "20:00 – 22:30",
+          "text": "Llegada aproximada a tu hotel en Cusco."
+        }
+      ]
+    }
+  ],
+  "includes": [
+    "Transporte Cusco – Ollantaytambo – Cusco",
+    "Ticket de tren ida y vuelta (Expedition o Voyager, upgrade opcional)",
+    "Bus de subida y bajada a Machu Picchu",
+    "Entrada a Machu Picchu",
+    "Guía bilingüe",
+    "Asistencia de la agencia por WhatsApp y correo"
+  ],
+  "excludes": ["Alimentación", "Bebidas", "Gastos extras", "Propinas"],
+  "recommendations": [
+    "Pasaporte o DNI original (el mismo con el que se compró la entrada)",
+    "Mochila pequeña: el tren permite hasta 8 kg por persona",
+    "Bloqueador solar, gorra e impermeable",
+    "Zapatillas cómodas con buena suela"
+  ],
+  "faqs": ["full-day-ritmo", "como-reservar", "altura-cusco"],
+  "legacyPath": "/full-day-a-machu-picchu/",
+  "contentStatus": "validado"
+}

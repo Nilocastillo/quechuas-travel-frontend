@@ -1,0 +1,29 @@
+{
+  "title": "Cañón del Colca full day",
+  "tagline": "El vuelo del cóndor en uno de los cañones más profundos",
+  "priceFrom": 25,
+  "featured": true,
+  "destination": "arequipa",
+  "durationDays": 1,
+  "durationNights": 0,
+  "groupSize": "Grupo compartido",
+  "accommodation": "Full day",
+  "startsAt": "Recojo desde hotel, Arequipa",
+  "endsAt": "Traslado al hotel, Arequipa",
+  "transport": "Bus turístico",
+  "includes": ["Transporte turístico", "Guía"],
+  "excludes": ["Entradas no indicadas", "Alimentación", "Propinas"],
+  "recommendations": ["Bloqueador y gorra", "Ropa abrigadora para la mañana"],
+  "faqs": ["como-reservar"],
+  "contentStatus": "pendiente-validacion",
+  "editorialNote": "Contenido pendiente de validar con el cliente: itinerario, incluye y datos operativos son un borrador. Datos mínimos.",
+  "summary": "El vuelo del cóndor en uno de los cañones más profundos. Excursión de un día con salida desde Arequipa.",
+  "images": [
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/06/Canon-del-Colca-full-day.webp",
+      "alt": "Cañón del Colca full day"
+    }
+  ],
+  "itinerary": [],
+  "legacyPath": "/canon-del-colca-full-day/"
+}

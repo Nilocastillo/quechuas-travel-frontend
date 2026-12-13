@@ -1,0 +1,29 @@
+{
+  "title": "Campiña tour",
+  "tagline": "Molinos, miradores y pueblos tradicionales de Arequipa",
+  "priceFrom": 15,
+  "featured": false,
+  "destination": "arequipa",
+  "durationDays": 1,
+  "durationNights": 0,
+  "groupSize": "Grupo compartido",
+  "accommodation": "Full day",
+  "startsAt": "Recojo desde hotel, Arequipa",
+  "endsAt": "Traslado al hotel, Arequipa",
+  "transport": "Bus turístico",
+  "includes": ["Transporte turístico", "Guía"],
+  "excludes": ["Entradas no indicadas", "Alimentación", "Propinas"],
+  "recommendations": ["Bloqueador y gorra", "Ropa abrigadora para la mañana"],
+  "faqs": ["como-reservar"],
+  "contentStatus": "pendiente-validacion",
+  "editorialNote": "Contenido pendiente de validar con el cliente: itinerario, incluye y datos operativos son un borrador. Datos mínimos.",
+  "summary": "Molinos, miradores y pueblos tradicionales de Arequipa. Excursión de un día con salida desde Arequipa.",
+  "images": [
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/06/campina-tour-en-arequipa.webp",
+      "alt": "Campiña tour"
+    }
+  ],
+  "itinerary": [],
+  "legacyPath": "/campina-tour/"
+}

@@ -1,0 +1,40 @@
+[
+  {
+    "id": "review-maria-g",
+    "author": "María G.",
+    "country": "México",
+    "rating": 5,
+    "title": "Todo salió como nos dijeron",
+    "text": "Hicimos el full day a Machu Picchu. Nos recogieron puntuales a las 3:30, el guía explicó todo con calma y nos ayudaron con los horarios del tren. Muy recomendables.",
+    "date": "2026-08-14",
+    "source": "Tripadvisor",
+    "verified": true,
+    "tour": "full-day-a-machu-picchu",
+    "placeholder": true
+  },
+  {
+    "id": "review-john-d",
+    "author": "John D.",
+    "country": "Estados Unidos",
+    "rating": 5,
+    "title": "Excelente organización",
+    "text": "Reservamos el tour de 4 días por WhatsApp y respondieron rápido a todas nuestras dudas. Hoteles limpios, traslados a tiempo y guías que conocen muy bien la historia.",
+    "date": "2026-07-02",
+    "source": "Tripadvisor",
+    "verified": true,
+    "tour": "tour-cusco-4-dias-3-noches",
+    "placeholder": true
+  },
+  {
+    "id": "review-lucia-r",
+    "author": "Lucía R.",
+    "country": "Argentina",
+    "rating": 5,
+    "title": "Volvería a viajar con ellos",
+    "text": "Nos armaron un itinerario a medida con Montaña de 7 colores incluida. Cuando cambió el clima nos reprogramaron sin problema. Atención cercana de principio a fin.",
+    "date": "2026-05-21",
+    "source": "Tripadvisor",
+    "verified": true,
+    "placeholder": true
+  }
+]

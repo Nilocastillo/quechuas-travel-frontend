@@ -1,0 +1,29 @@
+{
+  "title": "Tour ruta del sillar",
+  "tagline": "Las canteras de piedra volcánica que construyeron la ciudad blanca",
+  "priceFrom": 15,
+  "featured": true,
+  "destination": "arequipa",
+  "durationDays": 1,
+  "durationNights": 0,
+  "groupSize": "Grupo compartido",
+  "accommodation": "Full day",
+  "startsAt": "Recojo desde hotel, Arequipa",
+  "endsAt": "Traslado al hotel, Arequipa",
+  "transport": "Bus turístico",
+  "includes": ["Transporte turístico", "Guía"],
+  "excludes": ["Entradas no indicadas", "Alimentación", "Propinas"],
+  "recommendations": ["Bloqueador y gorra", "Ropa abrigadora para la mañana"],
+  "faqs": ["como-reservar"],
+  "contentStatus": "pendiente-validacion",
+  "editorialNote": "Contenido pendiente de validar con el cliente: itinerario, incluye y datos operativos son un borrador. Datos mínimos.",
+  "summary": "Las canteras de piedra volcánica que construyeron la ciudad blanca. Excursión de un día con salida desde Arequipa.",
+  "images": [
+    {
+      "src": "https://quechuastravel.com/wp-content/uploads/2026/05/tour-ruta-del-sillar-.webp",
+      "alt": "Tour ruta del sillar"
+    }
+  ],
+  "itinerary": [],
+  "legacyPath": "/tour-ruta-del-sillar/"
+}
