@@ -1,0 +1,10 @@
+{
+  // Static site: `astro build` writes dist/, the Worker only serves those files.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "quechuas-travel-frontend",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}
