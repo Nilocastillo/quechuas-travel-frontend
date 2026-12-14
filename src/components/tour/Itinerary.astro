@@ -20,22 +20,26 @@ const dayContent = [
   '[&_:is(h2,h3,h4,h5,h6):first-child]:pt-0',
   '[&_ul]:list-disc [&_ol]:list-decimal [&_:is(ul,ol)]:space-y-1.5 [&_:is(ul,ol)]:pl-5 [&_li]:marker:text-brand',
 ].join(' ');
+// Mobile-only day number inside the card header (desktop shows the timeline badge instead).
+const dayBadge =
+  'grid size-8 shrink-0 place-items-center rounded-full bg-petrol text-sm font-bold text-white md:hidden';
 ---
 
 <ol class="space-y-3">
   {days.map((day, i) => (
-    <li class="relative pl-16 md:pl-20">
-      {/* Timeline: "Día N" badge + connector to the next day */}
+    <li class="relative md:pl-20">
+      {/* Desktop timeline: "Día N" badge + connector to the next day. On mobile it would steal
+          a 64px column from the card, so the day number moves inside the card (dayBadge). */}
       <span
-        class="absolute top-2 left-0 flex size-12 flex-col items-center justify-center rounded-full bg-petrol leading-none text-white ring-4 ring-white md:size-14"
+        class="absolute top-2 left-0 hidden size-14 flex-col items-center justify-center rounded-full bg-petrol leading-none text-white ring-4 ring-white md:flex"
         aria-hidden="true"
       >
         <span class="text-[0.625rem] font-semibold tracking-wide uppercase">Día</span>
-        <span class="mt-0.5 text-lg font-bold md:text-xl">{day.day}</span>
+        <span class="mt-0.5 text-xl font-bold">{day.day}</span>
       </span>
       {i < days.length - 1 && (
         <span
-          class="absolute top-16 -bottom-3 left-6 w-0.5 -translate-x-1/2 bg-petrol/20 md:top-[4.5rem] md:left-7"
+          class="absolute top-[4.5rem] -bottom-3 left-7 hidden w-0.5 -translate-x-1/2 bg-petrol/20 md:block"
           aria-hidden="true"
         />
       )}
@@ -45,7 +49,10 @@ const dayContent = [
           class="itinerary-day group rounded-2xl border border-line bg-white transition-shadow open:shadow-raised"
           open={i === 0}
         >
-          <summary class="flex cursor-pointer list-none items-center gap-4 rounded-2xl px-4 py-4 select-none hover:bg-surface-soft md:px-6 [&::-webkit-details-marker]:hidden">
+          <summary class="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-4 select-none hover:bg-surface-soft md:px-6 [&::-webkit-details-marker]:hidden">
+            <span class={dayBadge} aria-hidden="true">
+              {day.day}
+            </span>
             <h3 class="min-w-0 flex-1 text-base font-bold text-ink md:text-lg">
               <span class="sr-only">Día {day.day}: </span>
               {day.title}
@@ -60,8 +67,11 @@ const dayContent = [
         </details>
       ) : (
         /* A day without content is just its title: nothing to expand. */
-        <div class="rounded-2xl border border-line bg-white px-4 py-4 md:px-6">
-          <h3 class="text-base font-bold text-ink md:text-lg">
+        <div class="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-4 md:px-6">
+          <span class={dayBadge} aria-hidden="true">
+            {day.day}
+          </span>
+          <h3 class="min-w-0 flex-1 text-base font-bold text-ink md:text-lg">
             <span class="sr-only">Día {day.day}: </span>
             {day.title}
           </h3>
